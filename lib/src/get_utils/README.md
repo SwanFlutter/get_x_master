@@ -889,8 +889,11 @@ The extension provides comprehensive internationalization support using the `int
   ```
 - **`intlToCompactCurrencyFormatted`**: Formats the string as compact currency.
   ```dart
-  String formatted = "1234567".intlToCompactCurrencyFormatted();
-  // Result: "$1.2M"
+  String formatted = '1234567'.intlToCompactCurrencyFormatted(
+    locale: 'en_US',
+    symbol: r'$',
+  );
+  // Result: '$1.23M'
   ```
 
 #### **Number Formatting**
@@ -901,8 +904,8 @@ The extension provides comprehensive internationalization support using the `int
   ```
 - **`intlToCompactFormatted`**: Formats the string in compact form.
   ```dart
-  String formatted = "1234567".intlToCompactFormatted();
-  // Result: "1.2M"
+  String formatted = '1234567'.intlToCompactFormatted(locale: 'en_US');
+  // Result: '1.23M'
   ```
 - **`intlToCompactLongFormatted`**: Formats the string in compact long form.
   ```dart
@@ -986,11 +989,12 @@ void main() {
   // Internationalization (intl) extensions
   // Currency formatting
   print("12345.67".intlToDoubleSimpleCurrencyFormatted(2)); // "$12,345.67"
-  print("1234567".intlToCompactCurrencyFormatted()); // "$1.2M"
+  print('1234567'.intlToCompactCurrencyFormatted(locale: 'en_US', symbol: r'$'));
+  // '$1.23M'
 
   // Number formatting
   print("0.1234".intlToPercentageFormatted(decimalDigits: 2)); // "12.34%"
-  print("1234567".intlToCompactFormatted()); // "1.2M"
+  print('1234567'.intlToCompactFormatted(locale: 'en_US')); // '1.23M'
   print("1234567".intlToCompactLongFormatted()); // "1.2 million"
   print("1234567".intlToScientificFormatted()); // "1.234567E6"
 

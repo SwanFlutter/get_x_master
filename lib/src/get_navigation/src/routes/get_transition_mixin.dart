@@ -587,7 +587,7 @@ Cannot read the previousTitle for a route that has not yet been installed''');
 
         case Transition.cupertino:
           return CupertinoPageTransition(
-            primaryRouteAnimation: animation,
+            primaryRouteAnimation: linearTransition ? iosAnimation : animation,
             secondaryRouteAnimation: secondaryAnimation,
             linearTransition: linearTransition,
             child: CupertinoBackGestureDetector<T>(
@@ -734,6 +734,10 @@ Cannot read the previousTitle for a route that has not yet been installed''');
   }
 
   static bool _isPopGestureEnabled<T>(PageRoute<T> route) {
+    if (route is GetPageRoute<T> &&
+        !(route.popGesture ?? Get.defaultPopGesture)) {
+      return false;
+    }
     // If there's nothing to go back to, then obviously we don't support
     // the back gesture.
     if (route.isFirst) return false;
@@ -743,7 +747,7 @@ Cannot read the previousTitle for a route that has not yet been installed''');
     if (route.willHandlePopInternally) return false;
     // If attempts to dismiss this route might be vetoed such as in a page
     // with forms, then do not allow the user to dismiss the route with a swipe.
-    if (route.popDisposition == RoutePopDisposition.pop) return false;
+    if (route.popDisposition == RoutePopDisposition.doNotPop) return false;
     // Fullscreen dialogs aren't dismissible by back swipe.
     if (route.fullscreenDialog) return false;
     // If we're in an animation already, we cannot be manually swiped.

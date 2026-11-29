@@ -7,7 +7,7 @@ import '../../get_core/get_core.dart';
 class InternalFinalCallback<T> {
   ValueUpdater<T>? _callback;
 
-  InternalFinalCallback({ValueUpdater<T>? callback}) : _callback = callback;
+  InternalFinalCallback({this._callback});
 
   /// Whether a lifecycle method is bound to this hook.
   bool get isBound => _callback != null;

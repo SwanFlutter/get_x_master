@@ -1,6 +1,7 @@
 // ignore_for_file: prefer_conditional_assignment
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:math';
 import 'dart:ui';
 
@@ -45,9 +46,6 @@ class SnackBarController {
   /// Final alignment of the snackbar during animation.
   late final Alignment? _endAlignment;
 
-  /// Flag to indicate if the snackbar was dismissed by a swipe gesture.
-  bool _wasDismissedBySwipe = false;
-
   /// Flag to indicate if the snackbar was dismissed by a tap.
   bool _onTappedDismiss = false;
 
@@ -81,13 +79,13 @@ class SnackBarController {
   ///
   /// [withAnimations]: If true, plays the closing animation; otherwise,
   /// removes the snackbar immediately.
-  Future<void> close({bool withAnimations = true}) async {
+  Future<void> close({bool withAnimations = true}) {
     if (!withAnimations) {
       _removeOverlay();
-      return;
+    } else {
+      _removeEntry();
     }
-    _removeEntry();
-    await future;
+    return future;
   }
 
   /// Adds the GetSnackbar to a view queue. Only one GetSnackbar will be
@@ -330,10 +328,7 @@ class SnackBarController {
         return Future.value(true);
       },
       key: const Key('dismissible'),
-      onDismissed: (_) {
-        _wasDismissedBySwipe = true;
-        _removeEntry();
-      },
+      onDismissed: (_) => _removeOverlay(),
       child: _getSnackbarContainer(child),
     );
   }
@@ -361,9 +356,6 @@ class SnackBarController {
         if (_overlayEntries.isNotEmpty) _overlayEntries.first.opaque = false;
         break;
       case AnimationStatus.dismissed:
-        assert(!_overlayEntries.first.opaque);
-        _currentStatus = SnackbarStatus.closed;
-        _snackbarStatus?.call(_currentStatus);
         _removeOverlay();
         break;
     }
@@ -371,55 +363,54 @@ class SnackBarController {
 
   /// Removes the snackbar entry, triggering the closing animation.
   void _removeEntry() {
-    assert(
-      !_transitionCompleter.isCompleted,
-      'Cannot remove entry from a disposed snackbar',
-    );
-
+    if (_transitionCompleter.isCompleted ||
+        _currentStatus == SnackbarStatus.closing) {
+      return;
+    }
     _cancelTimer();
-
-    if (_wasDismissedBySwipe) {
-      // Short delay before resetting the animation when dismissed by swipe.
-      Timer(const Duration(milliseconds: 200), _controller.reset);
-      _wasDismissedBySwipe = false;
+    if (_overlayEntries.isEmpty ||
+        _controller.value == _controller.lowerBound) {
+      _removeOverlay();
     } else {
-      // Reverse the animation to close the snackbar.
       _controller.reverse();
     }
   }
 
   /// Removes the snackbar overlay and disposes the animation controller.
   void _removeOverlay() {
-    for (var element in _overlayEntries) {
-      element.remove();
+    if (_transitionCompleter.isCompleted) return;
+    _cancelTimer();
+    final wasShown = _overlayEntries.isNotEmpty;
+    if (wasShown) {
+      for (final element in _overlayEntries) {
+        element.remove();
+        element.dispose();
+      }
+      _controller.dispose();
+      _overlayEntries.clear();
     }
-
-    assert(
-      !_transitionCompleter.isCompleted,
-      'Cannot remove overlay from a disposed snackbar',
-    );
-    _controller.dispose();
-    _overlayEntries.clear();
+    _currentStatus = SnackbarStatus.closed;
     _transitionCompleter.complete();
+    if (wasShown) _snackbarStatus?.call(_currentStatus);
   }
 
   /// Shows the snackbar by configuring the overlay and returning the future.
   Future<void> _show() {
-    // Check if we can configure overlay immediately
-    if (Get.overlayContext != null || Get.key.currentContext != null) {
-      _configureOverlay();
-    } else {
-      // Use addPostFrameCallback only if context is not available yet
-      ambiguate(SchedulerBinding.instance)?.addPostFrameCallback((_) {
-        try {
-          _configureOverlay();
-        } catch (e) {
-          // If overlay still not available, complete with error
-          if (!_transitionCompleter.isCompleted) {
-            _transitionCompleter.completeError(e);
-          }
+    void showOnOverlay() {
+      if (_transitionCompleter.isCompleted) return;
+      try {
+        _configureOverlay();
+      } catch (error, stack) {
+        if (!_transitionCompleter.isCompleted) {
+          _transitionCompleter.completeError(error, stack);
         }
-      });
+      }
+    }
+
+    if (Get.overlayContext != null || Get.key.currentContext != null) {
+      showOnOverlay();
+    } else {
+      SchedulerBinding.instance.addPostFrameCallback((_) => showOnOverlay());
     }
     return future;
   }
@@ -437,32 +428,50 @@ class SnackBarController {
 
 /// A queue for managing the display of snackbars.
 class _SnackBarQueue {
-  final _queue = GetQueue();
-  final _snackbarList = <SnackBarController>[];
-
-  /// Returns the currently displayed snackbar, or null if none is displayed.
-  SnackBarController? get _currentSnackbar {
-    if (_snackbarList.isEmpty) return null;
-    return _snackbarList.first;
-  }
+  final _pending = Queue<SnackBarController>();
+  SnackBarController? _currentSnackbar;
 
   /// Returns true if there is a snackbar being displayed or in the queue.
-  bool get _isJobInProgress => _snackbarList.isNotEmpty;
+  bool get _isJobInProgress => _currentSnackbar != null || _pending.isNotEmpty;
 
   /// Adds a snackbar to the queue and displays it.
-  Future<void> _addJob(SnackBarController job) async {
-    _snackbarList.add(job);
-    // Add job to the queue and remove after its shown
-    final data = await _queue.add(job._show);
-    _snackbarList.remove(job);
-    return data;
+  Future<void> _addJob(SnackBarController job) {
+    if (!job._transitionCompleter.isCompleted &&
+        !identical(_currentSnackbar, job) &&
+        !_pending.contains(job)) {
+      _pending.addLast(job);
+      _showNext();
+    }
+    return job.future;
   }
 
-  /// Cancels all pending snackbars and clears the queue.
-  Future<void> _cancelAllJobs() async {
-    await _currentSnackbar?.close();
-    _queue.cancelAllJobs();
-    _snackbarList.clear();
+  void _showNext() {
+    if (_currentSnackbar != null) return;
+    while (_pending.isNotEmpty) {
+      final next = _pending.removeFirst();
+      if (next._transitionCompleter.isCompleted) continue;
+      _currentSnackbar = next;
+      void advance() {
+        _currentSnackbar = null;
+        _showNext();
+      }
+
+      unawaited(
+        next._show().then<void>(
+          (_) => advance(),
+          onError: (Object error, StackTrace stack) => advance(),
+        ),
+      );
+      return;
+    }
+  }
+
+  /// Cancels pending snackbars before closing the current one.
+  void _cancelAllJobs() {
+    while (_pending.isNotEmpty) {
+      unawaited(_pending.removeFirst().close(withAnimations: false));
+    }
+    unawaited(_currentSnackbar?.close());
   }
 
   /// Closes the currently displayed snackbar.

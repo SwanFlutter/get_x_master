@@ -348,14 +348,18 @@ class CardInfoView extends StatelessWidget {
             size: 14.w, // 14px responsive icon size
             color: Colors.orange.shade700,
           ).paddingOnly(left: 5.w), // 5px responsive padding
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 12.sp, // 12px responsive font size
-              fontWeight: FontWeight.w600,
-              color: Colors.orange.shade800,
-            ),
-          ).paddingOnly(left: 5.w), // 5px responsive padding
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.sp, // 12px responsive font size
+                fontWeight: FontWeight.w600,
+                color: Colors.orange.shade800,
+              ),
+            ).paddingSymmetric(horizontal: 5.w),
+          ),
         ],
       ),
     );

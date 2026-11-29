@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-beta.2
+
+- Fixed Cupertino edge swipes on routes that allow popping. The transition now follows the drag and respects routes that disable back navigation.
+- Fixed snackbar cleanup after swiping or closing, and complete pending snackbar futures when the queue is canceled.
+- Updated Cupertino and compact formatting tests to check the settled route and the output from `intl`. Fixed a layout overflow in the responsive demo.
+- Fixed iOS platform detection in the browser and moved the web platform check to the Dart browser test runner.
+- Resolved all 14 static analysis findings reported for `1.0.0-beta.1`. Simplified field initialization in the HTTP wrappers, lifecycle callbacks, and dialog routes while preserving constructor arguments and defaults.
+- Simplified how navigation collects optional observers and route bindings, and removed a redundant state manager import.
+- Updated the README with the new prerelease version and its Dart SDK requirement.
 
 ## 1.0.0-beta.1
 

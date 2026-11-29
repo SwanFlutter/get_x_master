@@ -3,12 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_x_master/get_x_master.dart';
 
 void main() {
+  tearDown(Get.reset);
+
   testWidgets('Back swipe dismiss interrupted by route push', (tester) async {
     // final scaffoldKey = GlobalKey();
 
     await tester.pumpWidget(
       GetCupertinoApp(
         popGesture: true,
+        defaultTransition: Transition.cupertino,
         home: CupertinoPageScaffold(
           // key: scaffoldKey,
           child: Center(
@@ -134,5 +137,34 @@ void main() {
           .userGestureInProgress,
       false,
     );
+  });
+
+  testWidgets('Back swipe respects PopScope', (tester) async {
+    await tester.pumpWidget(
+      const GetCupertinoApp(
+        popGesture: true,
+        defaultTransition: Transition.cupertino,
+        home: CupertinoPageScaffold(child: Text('home')),
+      ),
+    );
+
+    Get.to<void>(
+      () => const PopScope(
+        canPop: false,
+        child: CupertinoPageScaffold(child: Center(child: Text('protected'))),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    final gesture = await tester.startGesture(const Offset(5, 300));
+    await gesture.moveBy(const Offset(500, 0));
+    await tester.pump();
+    expect(navigator.userGestureInProgress, isFalse);
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(find.text('protected'), findsOneWidget);
+    expect(find.text('home'), findsNothing);
   });
 }

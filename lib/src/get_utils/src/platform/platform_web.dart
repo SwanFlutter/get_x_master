@@ -1,8 +1,7 @@
 import 'package:web/web.dart' as html;
 
-import '../../get_utils.dart';
-
 html.Navigator _navigator = html.window.navigator;
+final _iosPlatform = RegExp(r'iPad|iPhone|iPod');
 
 /// A utility class to check the current platform for web applications.
 ///
@@ -68,7 +67,7 @@ class GeneralPlatform {
   /// ```
   static bool get isIOS {
     // maxTouchPoints is needed to separate iPad iOS13 vs new MacOS
-    return GetUtils.hasMatch(_navigator.platform, r'/iPad|iPhone|iPod/') ||
+    return _iosPlatform.hasMatch(_navigator.platform) ||
         (_navigator.platform == 'MacIntel' && _navigator.maxTouchPoints > 1);
   }
 

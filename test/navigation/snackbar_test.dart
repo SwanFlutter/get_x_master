@@ -124,7 +124,6 @@ void main() {
                     onTap: () {
                       getBar = const GetSnackBar(
                         message: 'bar1',
-                        duration: Duration(seconds: 2),
                         isDismissible: true,
                         dismissDirection: dismissDirection,
                       );
@@ -151,10 +150,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byWidget(getBar), findsOneWidget);
     await tester.ensureVisible(find.byWidget(getBar));
-    await tester.drag(find.byWidget(getBar), const Offset(0.0, 50.0));
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.fling(find.byWidget(getBar), const Offset(0, -120), 800);
+    await tester.pumpAndSettle();
 
     expect(Get.isSnackbarOpen, false);
+    expect(find.byWidget(getBar), findsNothing);
   });
 
   testWidgets("test snackbar onTap", (tester) async {
@@ -213,6 +213,8 @@ void main() {
     await tester.tap(find.byWidget(getBar));
     expect(counter, 1);
     await tester.pump(const Duration(milliseconds: 3000));
+    await tester.pumpAndSettle();
+    expect(Get.isSnackbarOpen, false);
     await getBarController.close(withAnimations: false);
   });
 
@@ -248,5 +250,44 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(Get.isSnackbarOpen, false);
+  });
+
+  testWidgets('canceling all snackbars completes queued futures', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const GetMaterialApp(home: Scaffold()));
+
+    final first = Get.showSnackbar(const GetSnackBar(message: 'first'));
+    final pending = Get.showSnackbar(const GetSnackBar(message: 'pending'));
+    await tester.pumpAndSettle();
+    expect(find.text('first'), findsOneWidget);
+    expect(find.text('pending'), findsNothing);
+
+    Get.closeAllSnackbars();
+    await tester.pumpAndSettle();
+    await Future.wait([first.future, pending.future]);
+
+    expect(Get.isSnackbarOpen, false);
+    expect(find.text('first'), findsNothing);
+    expect(find.text('pending'), findsNothing);
+  });
+
+  testWidgets('closing immediately cancels the automatic dismissal', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const GetMaterialApp(home: Scaffold()));
+
+    final bar = Get.showSnackbar(
+      const GetSnackBar(message: 'timed', duration: Duration(seconds: 5)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('timed'), findsOneWidget);
+
+    await bar.close(withAnimations: false);
+    await tester.pump(const Duration(seconds: 5));
+    await bar.close();
+
+    expect(Get.isSnackbarOpen, isFalse);
+    expect(find.text('timed'), findsNothing);
   });
 }

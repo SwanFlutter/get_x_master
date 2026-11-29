@@ -95,10 +95,7 @@ class GetPageRoute<T> extends PageRoute<T>
     if (_child != null) return _child!;
     final middlewareRunner = MiddlewareRunner(middlewares);
 
-    final localbindings = [
-      if (bindings != null) ...bindings!,
-      if (binding != null) ...[binding!],
-    ];
+    final localbindings = [...?bindings, ?binding];
     final bindingsToBind = middlewareRunner.runOnBindingsStart(localbindings);
     if (bindingsToBind != null) {
       for (final binding in bindingsToBind) {
