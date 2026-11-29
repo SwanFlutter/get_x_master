@@ -31,7 +31,7 @@ class SocketNotifier {
   List<void Function(Close)>? _onErrors = <CloseSocket>[];
   final List<void Function()> _onReconnects = <void Function()>[];
 
-  late OpenSocket open;
+  OpenSocket open = () {};
 
   // Enhanced features
   bool _isReconnecting = false;

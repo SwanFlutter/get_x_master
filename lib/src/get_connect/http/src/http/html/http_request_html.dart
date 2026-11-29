@@ -1,7 +1,9 @@
-import 'dart:async';
+import 'dart:async' hide TimeoutException;
 import 'dart:js_interop';
+import 'dart:typed_data';
 
-import 'package:web/web.dart' show XHRGetters, XMLHttpRequest;
+import 'package:web/web.dart'
+    show Event, EventStreamProvider, XHRGetters, XMLHttpRequest;
 
 import '../../certificates/certificates.dart';
 import '../../exceptions/exceptions.dart';
@@ -30,75 +32,81 @@ class HttpRequestImpl implements IClient {
       );
     }
 
-    var bytes = await request.bodyBytes.toBytes();
-    XMLHttpRequest xhr = XMLHttpRequest();
-
-    xhr
-      ..timeout = (timeout ?? Duration.zero).inMilliseconds
-      ..open(request.method, '${request.url}', true);
-
-    _xhrs.add(xhr);
-
-    xhr
-      ..responseType =
-          'arraybuffer' // Changed from 'blob' to 'arraybuffer'
+    final bytes = await request.bodyBytes.toBytes();
+    if (_isClosed) {
+      throw RequestCancelledException('HTTP client closed.', uri: request.url);
+    }
+    final requestTimeout = timeout;
+    final xhr = XMLHttpRequest()
+      ..open(request.method, '${request.url}', true)
+      ..timeout = (requestTimeout ?? Duration.zero).inMilliseconds
+      ..responseType = 'arraybuffer'
       ..withCredentials = withCredentials;
 
     request.headers.forEach((key, value) => xhr.setRequestHeader(key, value));
 
-    var completer = Completer<Response<T>>();
+    final completed = Completer<void>();
+    void fail(Object error) {
+      if (!completed.isCompleted) completed.completeError(error);
+    }
 
-    unawaited(
-      xhr.onLoad.first.then((_) async {
-        final bodyBytes = (xhr.response as JSArrayBuffer).toDart
-            .asUint8List()
-            .toStream();
-
-        if (request.responseInterceptor != null) {
-          throw GetHttpException(
-            'Response interception not implemented for web yet!',
+    final listeners = [
+      xhr.onLoad.listen((_) {
+        if (!completed.isCompleted) completed.complete();
+      }),
+      xhr.onError.listen((_) {
+        fail(NetworkException('XMLHttpRequest error.', uri: request.url));
+      }),
+      const EventStreamProvider<Event>('timeout').forTarget(xhr).listen((_) {
+        fail(
+          TimeoutException(
+            'Request timed out.',
             uri: request.url,
-          );
-        }
-
-        final stringBody = await bodyBytesToString(
-          bodyBytes,
-          xhr.responseHeaders,
-        );
-        final contentType =
-            xhr.responseHeaders['content-type'] ?? 'application/json';
-
-        final body = bodyDecoded<T>(request, stringBody, contentType);
-
-        final response = Response<T>(
-          bodyBytes: bodyBytes,
-          statusCode: xhr.status,
-          request: request,
-          headers: xhr.responseHeaders,
-          statusText: xhr.statusText,
-          body: body,
-          bodyString: stringBody,
-        );
-
-        completer.complete(response);
-      }),
-    );
-
-    unawaited(
-      xhr.onError.first.then((_) {
-        completer.completeError(
-          GetHttpException('XMLHttpRequest error.', uri: request.url),
-          StackTrace.current,
+            duration: requestTimeout,
+          ),
         );
       }),
-    );
-
-    xhr.send(bytes.toJS);
-
+      const EventStreamProvider<Event>('abort').forTarget(xhr).listen((_) {
+        fail(RequestCancelledException('Request canceled.', uri: request.url));
+      }),
+    ];
+    _xhrs.add(xhr);
     try {
-      return await completer.future;
+      xhr.send(bytes.toJS);
+      await completed.future;
+      if (request.responseInterceptor != null) {
+        throw GetHttpException(
+          'Response interception is not supported on web.',
+          uri: request.url,
+        );
+      }
+
+      final responseBytes =
+          (xhr.response as JSArrayBuffer?)?.toDart.asUint8List() ??
+          Uint8List(0);
+      final headers = xhr.responseHeaders;
+      final stringBody = await bodyBytesToString(
+        Stream.value(responseBytes),
+        headers,
+      );
+      return Response<T>(
+        bodyBytes: Stream.value(responseBytes),
+        statusCode: xhr.status,
+        request: request,
+        headers: headers,
+        statusText: xhr.statusText,
+        body: bodyDecoded<T>(
+          request,
+          stringBody,
+          headers['content-type'] ?? 'application/json',
+        ),
+        bodyString: stringBody,
+      );
     } finally {
       _xhrs.remove(xhr);
+      for (final listener in listeners) {
+        await listener.cancel();
+      }
     }
   }
 

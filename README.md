@@ -94,7 +94,7 @@ This package is already on the new structure:
 | `package:flutter/cupertino.dart` deprecated in favour of `cupertino_ui` | used throughout, via `package:cupertino_ui/cupertino_ui.dart` |
 | `dart:html`, `dart:js`, `dart:js_util`, `package:js` deprecated | not used anywhere; the web layer uses `dart:js_interop` + `package:web` |
 | WASM-friendly conditional imports | the stubs switch on `dart.library.js_interop`, not `dart.library.html` |
-| `flutter build web --no-deprecated-js-interop` | verified green, including the `Wasm dry run succeeded` check |
+| JavaScript and WebAssembly builds | See the [Chrome smoke test](tool/web_smoke/README.md) for the UI, GetConnect HTTP, and WebSocket checks. |
 
 The example app renders the same demos under both shells and can be switched at
 runtime, and `flutter build windows --debug` plus a real launch are verified.
