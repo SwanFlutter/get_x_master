@@ -72,9 +72,7 @@ class _TestIdentityValidatorState extends State<TestIdentityValidator> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Identity Validator Test"),
-      ),
+      appBar: AppBar(title: const Text("Identity Validator Test")),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -121,10 +119,7 @@ class _TestIdentityValidatorState extends State<TestIdentityValidator> {
             if (_currentInput.isNotEmpty) ...[
               const Text(
                 'نتیجه بررسی:',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               const SizedBox(height: 10),
 
@@ -173,8 +168,10 @@ class _TestIdentityValidatorState extends State<TestIdentityValidator> {
               ),
 
               const SizedBox(height: 20),
-              const Text("Technical Details:",
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                "Technical Details:",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               if (_checkNationalCode)
                 _buildValidationItem(
                   "Is Valid Iranian National Code: ${IdentityValidator.isValidIranianNationalCode(_currentInput)}",

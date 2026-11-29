@@ -44,7 +44,11 @@ class GetAsyncBuilder<T> extends StatefulWidget {
 
   /// Builder for the error state. Defaults to a professional error view with retry button.
   final Widget Function(
-      BuildContext context, Object error, VoidCallback? onRetry)? onError;
+    BuildContext context,
+    Object error,
+    VoidCallback? onRetry,
+  )?
+  onError;
 
   /// Builder for the empty state.
   final WidgetBuilder? onEmpty;
@@ -78,7 +82,7 @@ class GetAsyncBuilder<T> extends StatefulWidget {
     required Widget Function(BuildContext context, T data) onSuccess,
     WidgetBuilder? onLoading,
     Widget Function(BuildContext context, Object error, VoidCallback? onRetry)?
-        onError,
+    onError,
     WidgetBuilder? onEmpty,
     bool Function(T data)? isEmpty,
     bool keepDataOnReload = true,
@@ -104,7 +108,7 @@ class GetAsyncBuilder<T> extends StatefulWidget {
     required Widget Function(BuildContext context, T data) onSuccess,
     WidgetBuilder? onLoading,
     Widget Function(BuildContext context, Object error, VoidCallback? onRetry)?
-        onError,
+    onError,
     WidgetBuilder? onEmpty,
     bool Function(T data)? isEmpty,
     bool keepDataOnReload = true,
@@ -271,8 +275,10 @@ class _DefaultErrorView extends StatelessWidget {
               icon: const Icon(Icons.refresh),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
             ),
           ],
@@ -321,7 +327,8 @@ class GetStateView<C extends Object, T> extends StatelessWidget {
 
     if (c is! StateMixin<T>) {
       throw FlutterError(
-          'GetStateView: Controller of type ${c.runtimeType} must implement StateMixin<$T>.');
+        'GetStateView: Controller of type ${c.runtimeType} must implement StateMixin<$T>.',
+      );
     }
 
     final stateMixin = c as StateMixin<T>;

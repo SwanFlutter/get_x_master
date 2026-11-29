@@ -26,7 +26,8 @@ mixin GetStateUpdaterMixin<T extends StatefulWidget> on State<T> {
 
 /// Builds the subtree of a controller-driven widget (`GetBuilder`, `GetX`).
 typedef GetControllerBuilder<T extends DisposableInterface> = Widget Function(
-    T controller);
+  T controller,
+);
 
 /// Rebuilds [builder] every time its controller calls `update()`.
 ///
@@ -57,7 +58,7 @@ class GetBuilder<T extends GetXController> extends StatefulWidget {
       dispose,
       didChangeDependencies;
   final void Function(GetBuilder oldWidget, GetBuilderState<T> state)?
-      didUpdateWidget;
+  didUpdateWidget;
   final T? init;
 
   const GetBuilder({
@@ -239,7 +240,8 @@ class GetBuilderObs<T extends GetXController> extends StatefulWidget {
 }
 
 class GetBuilderObsState<T extends GetXController>
-    extends State<GetBuilderObs<T>> with GetStateUpdaterMixin {
+    extends State<GetBuilderObs<T>>
+    with GetStateUpdaterMixin {
   T? controller;
 
   bool _isCreator = false;
@@ -289,12 +291,9 @@ class GetBuilderObsState<T extends GetXController>
 
   /// Every read of an `Rx` inside [GetBuilderObs.builder] rebuilds the widget.
   void _setupObservables() {
-    _obsSubs = _observer.listen(
-      (_) {
-        if (mounted) setState(() {});
-      },
-      cancelOnError: false,
-    );
+    _obsSubs = _observer.listen((_) {
+      if (mounted) setState(() {});
+    }, cancelOnError: false);
 
     for (final observable in widget.observables) {
       _subscriptions.add(

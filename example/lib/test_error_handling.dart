@@ -262,10 +262,7 @@ class GraphQLApiService extends GetConnect {
           response.graphQLErrors!.isNotEmpty) {
         final error = response.graphQLErrors!.first;
         return Result.failure(
-          GetHttpException(
-            'GraphQL Error: ${error.message}',
-            statusCode: 400,
-          ),
+          GetHttpException('GraphQL Error: ${error.message}', statusCode: 400),
         );
       }
 
@@ -295,8 +292,7 @@ class GraphQLApiService extends GetConnect {
   Future<Result<List<Country>>> getAllCountries() async {
     _ensureInitialized();
     try {
-      final response = await query<Map<String, dynamic>>(
-        r'''
+      final response = await query<Map<String, dynamic>>(r'''
         query {
           countries {
             code
@@ -306,8 +302,7 @@ class GraphQLApiService extends GetConnect {
             currency
           }
         }
-        ''',
-      );
+        ''');
 
       if (response.graphQLErrors != null &&
           response.graphQLErrors!.isNotEmpty) {
@@ -424,12 +419,7 @@ class User {
   final String email;
   final String? phone;
 
-  User({
-    required this.id,
-    required this.name,
-    required this.email,
-    this.phone,
-  });
+  User({required this.id, required this.name, required this.email, this.phone});
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
@@ -441,11 +431,11 @@ class User {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'email': email,
-        'phone': phone,
-      };
+    'id': id,
+    'name': name,
+    'email': email,
+    'phone': phone,
+  };
 
   static User empty() => User(id: 0, name: 'Guest', email: '');
 }
@@ -522,12 +512,14 @@ class ErrorHandlingController extends GetXController {
     final result = await _api.getAllUsers();
 
     // Using onSuccess and onFailure
-    result.onSuccess((loadedUsers) {
-      users.value = loadedUsers;
-    }).onFailure((error) {
-      errorMessage.value = error.message;
-      _handleError(error);
-    });
+    result
+        .onSuccess((loadedUsers) {
+          users.value = loadedUsers;
+        })
+        .onFailure((error) {
+          errorMessage.value = error.message;
+          _handleError(error);
+        });
 
     isLoading.value = false;
   }

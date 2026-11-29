@@ -57,8 +57,9 @@ class IdentityValidator {
     if (!isValid && validatePassport) {
       // Always validate passport - if country not found, use ICAO standard
       if (countryCode != null &&
-          PassportCountryData.countries
-              .containsKey(countryCode!.toUpperCase())) {
+          PassportCountryData.countries.containsKey(
+            countryCode!.toUpperCase(),
+          )) {
         if (isValidPassportForCountry(input, countryCode!)) {
           isValid = true;
         }
@@ -90,8 +91,9 @@ class IdentityValidator {
     if (validatePassport) {
       // Check if country exists, otherwise use ICAO standard
       if (countryCode != null &&
-          PassportCountryData.countries
-              .containsKey(countryCode!.toUpperCase())) {
+          PassportCountryData.countries.containsKey(
+            countryCode!.toUpperCase(),
+          )) {
         passportValid = isValidPassportForCountry(input, countryCode!);
       } else {
         passportValid = isValidPassport(input);
@@ -104,8 +106,9 @@ class IdentityValidator {
       } else if (!validateIranianNationalCode && validatePassport) {
         final countryName = countryCode != null
             ? (PassportCountryData
-                    .countries[countryCode!.toUpperCase()]?.name ??
-                'International (ICAO 9303)')
+                      .countries[countryCode!.toUpperCase()]
+                      ?.name ??
+                  'International (ICAO 9303)')
             : 'International (ICAO 9303)';
         errors.add('Invalid $countryName Passport Number');
       } else {

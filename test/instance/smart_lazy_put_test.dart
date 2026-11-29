@@ -28,8 +28,9 @@ class ThemeController extends GetXController {
   }
 
   void toggle() {
-    themeMode.value =
-        themeMode.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    themeMode.value = themeMode.value == ThemeMode.dark
+        ? ThemeMode.light
+        : ThemeMode.dark;
   }
 }
 
@@ -128,7 +129,10 @@ void main() {
           initialRoute: '/',
           getPages: [
             GetPage(name: '/', page: () => const _HomePage()),
-            GetPage(name: '/second', page: () => const _HomePage(title: '2nd')),
+            GetPage(
+              name: '/second',
+              page: () => const _HomePage(title: '2nd'),
+            ),
           ],
         ),
       );
@@ -157,8 +161,9 @@ void main() {
       expect(loggedErrors, isEmpty);
     });
 
-    testWidgets('a GetBuilder that did not create the controller keeps it',
-        (tester) async {
+    testWidgets('a GetBuilder that did not create the controller keeps it', (
+      tester,
+    ) async {
       Get.smartLazyPut(() => ThemeController(), autoRemove: false);
       final first = Get.find<ThemeController>();
 
@@ -180,23 +185,25 @@ void main() {
       expect(loggedErrors, isEmpty);
     });
 
-    testWidgets('a builder-owned controller is still released with the widget',
-        (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: GetBuilder<ThemeController>(
-            init: ThemeController(),
-            builder: (controller) => Text('${controller.items.length}'),
+    testWidgets(
+      'a builder-owned controller is still released with the widget',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: GetBuilder<ThemeController>(
+              init: ThemeController(),
+              builder: (controller) => Text('${controller.items.length}'),
+            ),
           ),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
-      await tester.pump();
+        await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+        await tester.pump();
 
-      expect(Get.isRegistered<ThemeController>(), isFalse);
-      expect(loggedErrors, isEmpty);
-    });
+        expect(Get.isRegistered<ThemeController>(), isFalse);
+        expect(loggedErrors, isEmpty);
+      },
+    );
   });
 }

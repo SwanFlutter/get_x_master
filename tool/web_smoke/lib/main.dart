@@ -20,8 +20,9 @@ class ThemeController extends GetXController {
   }
 
   void toggle() {
-    themeMode.value =
-        themeMode.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    themeMode.value = themeMode.value == ThemeMode.dark
+        ? ThemeMode.light
+        : ThemeMode.dark;
     update();
   }
 }
@@ -93,14 +94,16 @@ class HomePage extends StatelessWidget {
               child: const Text('snackbar'),
             ),
             FilledButton(
-              onPressed: () => Get.dialog(const AlertDialog(content: Text('dialog'))),
+              onPressed: () =>
+                  Get.dialog(const AlertDialog(content: Text('dialog'))),
               child: const Text('dialog'),
             ),
             FilledButton(
               onPressed: () async {
                 // Compiles the web HTTP implementation (XMLHttpRequest over
                 // dart:js_interop + package:web).
-                final client = GetConnect()..timeout = const Duration(seconds: 5);
+                final client = GetConnect()
+                  ..timeout = const Duration(seconds: 5);
                 final response = await client.get('/assets/AssetManifest.bin');
                 if (kDebugMode) print('status: ${response.statusCode}');
                 client.dispose();
@@ -155,7 +158,11 @@ class SmokeApp extends StatelessWidget {
         initialRoute: '/',
         initialBinding: HomeBinding(),
         getPages: [
-          GetPage(name: '/', page: () => const HomePage(), binding: HomeBinding()),
+          GetPage(
+            name: '/',
+            page: () => const HomePage(),
+            binding: HomeBinding(),
+          ),
           GetPage(name: '/second', page: () => const SecondPage()),
         ],
       ),

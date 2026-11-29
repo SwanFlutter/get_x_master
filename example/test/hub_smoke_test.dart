@@ -34,7 +34,9 @@ void main() {
     expect(find.text('Reactive GetView demo'), findsNothing);
   });
 
-  testWidgets('hub settings survive opening and closing a demo', (tester) async {
+  testWidgets('hub settings survive opening and closing a demo', (
+    tester,
+  ) async {
     await tester.pumpWidget(const HubApp());
     await tester.pumpAndSettle();
 

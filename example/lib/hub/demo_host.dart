@@ -15,7 +15,7 @@ class DemoHost extends StatelessWidget {
   const DemoHost({super.key, required this.style, required this.child});
 
   const DemoHost.cupertino({super.key, required this.child})
-      : style = DemoStyle.cupertino;
+    : style = DemoStyle.cupertino;
 
   final DemoStyle style;
   final Widget child;

@@ -20,7 +20,6 @@ class ResponsiveExample extends StatelessWidget {
             // Screen Info Card
             _buildScreenInfoCard(),
             SizedBox(height: 20.h), // 20px responsive height
-
             // Extension Methods Examples
             _buildExtensionExamples(),
             SizedBox(height: 20.h),
@@ -61,10 +60,14 @@ class ResponsiveExample extends StatelessWidget {
           _buildInfoRow('Width', '${Get.width.toStringAsFixed(1)}px'),
           _buildInfoRow('Height', '${Get.height.toStringAsFixed(1)}px'),
           _buildInfoRow(
-              'Aspect Ratio', (Get.width / Get.height).toStringAsFixed(2)),
+            'Aspect Ratio',
+            (Get.width / Get.height).toStringAsFixed(2),
+          ),
           _buildInfoRow('Device Type', GetResponsiveHelper.deviceType),
-          _buildInfoRow('Orientation',
-              GetResponsiveHelper.isLandscape ? 'Landscape' : 'Portrait'),
+          _buildInfoRow(
+            'Orientation',
+            GetResponsiveHelper.isLandscape ? 'Landscape' : 'Portrait',
+          ),
         ],
       ),
     );
@@ -78,10 +81,7 @@ class ResponsiveExample extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: 14.sp,
-              color: Colors.grey.shade700,
-            ),
+            style: TextStyle(fontSize: 14.sp, color: Colors.grey.shade700),
           ),
           Text(
             value,
@@ -119,41 +119,29 @@ class ResponsiveExample extends StatelessWidget {
           SizedBox(height: 12.h),
 
           // Pixel to Responsive Examples
-          _buildExampleCard(
-            'Pixel to Responsive',
-            [
-              'Container(width: 134.w) // 134px responsive width',
-              'Container(height: 30.h) // 30px responsive height',
-              'Text("Hello", style: TextStyle(fontSize: 16.sp))',
-            ],
-            Colors.green,
-          ),
+          _buildExampleCard('Pixel to Responsive', [
+            'Container(width: 134.w) // 134px responsive width',
+            'Container(height: 30.h) // 30px responsive height',
+            'Text("Hello", style: TextStyle(fontSize: 16.sp))',
+          ], Colors.green),
 
           SizedBox(height: 12.h),
 
           // Percentage Examples
-          _buildExampleCard(
-            'Percentage Based',
-            [
-              'Container(width: 50.wp) // 50% screen width',
-              'Container(height: 25.hp) // 25% screen height',
-              'Padding: EdgeInsets.all(5.wp)',
-            ],
-            Colors.green,
-          ),
+          _buildExampleCard('Percentage Based', [
+            'Container(width: 50.wp) // 50% screen width',
+            'Container(height: 25.hp) // 25% screen height',
+            'Padding: EdgeInsets.all(5.wp)',
+          ], Colors.green),
 
           SizedBox(height: 12.h),
 
           // Dynamic Calculation Examples
-          _buildExampleCard(
-            'Dynamic Calculations',
-            [
-              '134.widthPercent = ${134.0.widthPercent.toStringAsFixed(1)}%',
-              '30.heightPercent = ${30.0.heightPercent.toStringAsFixed(1)}%',
-              'Current calculations based on screen size',
-            ],
-            Colors.green,
-          ),
+          _buildExampleCard('Dynamic Calculations', [
+            '134.widthPercent = ${134.0.widthPercent.toStringAsFixed(1)}%',
+            '30.heightPercent = ${30.0.heightPercent.toStringAsFixed(1)}%',
+            'Current calculations based on screen size',
+          ], Colors.green),
         ],
       ),
     );
@@ -180,28 +168,20 @@ class ResponsiveExample extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12.h),
-          _buildExampleCard(
-            'Static Methods',
-            [
-              'GetResponsiveHelper.w(134) = ${GetResponsiveHelper.w(134).toStringAsFixed(1)}px',
-              'GetResponsiveHelper.h(30) = ${GetResponsiveHelper.h(30).toStringAsFixed(1)}px',
-              'GetResponsiveHelper.wp(50) = ${GetResponsiveHelper.wp(50).toStringAsFixed(1)}px',
-              'GetResponsiveHelper.ssp(16) = ${GetResponsiveHelper.ssp(16).toStringAsFixed(1)}px',
-            ],
-            Colors.orange,
-          ),
+          _buildExampleCard('Static Methods', [
+            'GetResponsiveHelper.w(134) = ${GetResponsiveHelper.w(134).toStringAsFixed(1)}px',
+            'GetResponsiveHelper.h(30) = ${GetResponsiveHelper.h(30).toStringAsFixed(1)}px',
+            'GetResponsiveHelper.wp(50) = ${GetResponsiveHelper.wp(50).toStringAsFixed(1)}px',
+            'GetResponsiveHelper.ssp(16) = ${GetResponsiveHelper.ssp(16).toStringAsFixed(1)}px',
+          ], Colors.orange),
           SizedBox(height: 12.h),
-          _buildExampleCard(
-            'Responsive Values',
-            [
-              'GetResponsiveHelper.responsiveValue(',
-              '  phone: 14.0,',
-              '  tablet: 16.0,',
-              '  desktop: 18.0,',
-              ') = ${GetResponsiveHelper.responsiveValue(phone: 14.0, tablet: 16.0, desktop: 18.0)}',
-            ],
-            Colors.orange,
-          ),
+          _buildExampleCard('Responsive Values', [
+            'GetResponsiveHelper.responsiveValue(',
+            '  phone: 14.0,',
+            '  tablet: 16.0,',
+            '  desktop: 18.0,',
+            ') = ${GetResponsiveHelper.responsiveValue(phone: 14.0, tablet: 16.0, desktop: 18.0)}',
+          ], Colors.orange),
         ],
       ),
     );
@@ -222,10 +202,7 @@ class ResponsiveExample extends StatelessWidget {
         SizedBox(height: 16.h),
 
         // Card Example
-        CardInfoView(
-          icon: Icons.star,
-          text: 'Responsive Card',
-        ),
+        CardInfoView(icon: Icons.star, text: 'Responsive Card'),
 
         SizedBox(height: 16.h),
 
@@ -241,10 +218,7 @@ class ResponsiveExample extends StatelessWidget {
                     vertical: 12.h,
                   ),
                 ),
-                child: Text(
-                  'Button 1',
-                  style: TextStyle(fontSize: 14.sp),
-                ),
+                child: Text('Button 1', style: TextStyle(fontSize: 14.sp)),
               ),
             ),
             SizedBox(width: 12.w),
@@ -257,10 +231,7 @@ class ResponsiveExample extends StatelessWidget {
                     vertical: 12.h,
                   ),
                 ),
-                child: Text(
-                  'Button 2',
-                  style: TextStyle(fontSize: 14.sp),
-                ),
+                child: Text('Button 2', style: TextStyle(fontSize: 14.sp)),
               ),
             ),
           ],
@@ -304,7 +275,10 @@ class ResponsiveExample extends StatelessWidget {
   }
 
   Widget _buildExampleCard(
-      String title, List<String> examples, MaterialColor color) {
+    String title,
+    List<String> examples,
+    MaterialColor color,
+  ) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(12.w),
@@ -325,17 +299,19 @@ class ResponsiveExample extends StatelessWidget {
             ),
           ),
           SizedBox(height: 8.h),
-          ...examples.map((example) => Padding(
-                padding: EdgeInsets.symmetric(vertical: 2.h),
-                child: Text(
-                  example,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontFamily: 'monospace',
-                    color: color.shade700,
-                  ),
+          ...examples.map(
+            (example) => Padding(
+              padding: EdgeInsets.symmetric(vertical: 2.h),
+              child: Text(
+                example,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontFamily: 'monospace',
+                  color: color.shade700,
                 ),
-              )),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -347,11 +323,7 @@ class CardInfoView extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  const CardInfoView({
-    super.key,
-    required this.icon,
-    required this.text,
-  });
+  const CardInfoView({super.key, required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
