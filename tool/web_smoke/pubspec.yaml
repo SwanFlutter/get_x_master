@@ -1,5 +1,5 @@
 name: web_smoke
-description: "Compile-only smoke app that proves get_x_master builds for web."
+description: "Browser smoke app for the JavaScript and WebAssembly builds of get_x_master."
 publish_to: 'none'
 version: 0.0.1
 
@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   get_x_master:
     path: ../../
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:

@@ -2,6 +2,8 @@
 
 ## 1.0.0-beta.2
 
+- Restored Web and WebAssembly compatibility in GetConnect by isolating native network exceptions and parsing `Retry-After` without `dart:io`.
+- Fixed browser requests that timed out or were canceled, and corrected text and binary WebSocket messages in the browser.
 - Fixed Cupertino edge swipes on routes that allow popping. The transition now follows the drag and respects routes that disable back navigation.
 - Fixed snackbar cleanup after swiping or closing, and complete pending snackbar futures when the queue is canceled.
 - Updated Cupertino and compact formatting tests to check the settled route and the output from `intl`. Fixed a layout overflow in the responsive demo.

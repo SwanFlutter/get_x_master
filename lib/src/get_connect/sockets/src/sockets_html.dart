@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
+import 'dart:typed_data';
 
 import 'package:web/web.dart' as html;
 
@@ -41,44 +42,67 @@ class BaseWebSocket {
 
   // ignore: use_setters_to_change_properties
   void connect() {
+    if (isDisposed ||
+        socket?.readyState == html.WebSocket.CONNECTING ||
+        socket?.readyState == html.WebSocket.OPEN) {
+      return;
+    }
+
     try {
       connectionStatus = ConnectionStatus.connecting;
-      socket = html.WebSocket(url);
-      socket!.onOpen.listen((e) {
-        socketNotifier?.open();
-        _t = Timer?.periodic(ping, (t) {
-          socket!.send(''.toJSBox);
-        });
+      final connection = html.WebSocket(url)..binaryType = 'arraybuffer';
+      socket = connection;
+      connection.onOpen.listen((_) {
+        if (!identical(socket, connection)) return;
         connectionStatus = ConnectionStatus.connected;
+        _t = Timer.periodic(ping, (_) {
+          if (connection.readyState == html.WebSocket.OPEN) {
+            connection.send(''.toJS);
+          }
+        });
+        socketNotifier?.open();
       });
 
-      socket!.onMessage.listen((event) {
-        socketNotifier!.notifyData(event.data);
+      connection.onMessage.listen((event) {
+        if (!identical(socket, connection)) return;
+        final data = event.data;
+        if (data.isA<JSString>()) {
+          socketNotifier?.notifyData((data as JSString).toDart);
+        } else if (data.isA<JSArrayBuffer>()) {
+          socketNotifier?.notifyData(
+            (data as JSArrayBuffer).toDart.asUint8List(),
+          );
+        }
       });
 
-      socket!.onClose.listen((e) {
+      connection.onClose.listen((e) {
+        if (!identical(socket, connection)) return;
         _t?.cancel();
 
         connectionStatus = ConnectionStatus.closed;
-        socketNotifier!.notifyClose(Close(e.reason, e.code));
+        socketNotifier?.notifyClose(Close(e.reason, e.code));
       });
-      socket!.onError.listen((event) {
+      connection.onError.listen((event) {
+        if (!identical(socket, connection)) return;
         _t?.cancel();
-        socketNotifier!.notifyError(Close(event.toString(), 0));
         connectionStatus = ConnectionStatus.closed;
+        socketNotifier?.notifyError(Close(event.toString(), 0));
       });
     } on Exception catch (e) {
       _t?.cancel();
-      socketNotifier!.notifyError(Close(e.toString(), 500));
       connectionStatus = ConnectionStatus.closed;
-      //  close(500, e.toString());
+      socketNotifier?.notifyError(Close(e.toString(), 500));
     }
   }
 
   void dispose() {
-    socketNotifier!.dispose();
-    socketNotifier = null;
     isDisposed = true;
+    _t?.cancel();
+    close();
+    socket = null;
+    socketNotifier?.dispose();
+    socketNotifier = null;
+    connectionStatus = ConnectionStatus.closed;
   }
 
   void emit(String event, dynamic data) {
@@ -107,11 +131,17 @@ class BaseWebSocket {
   }
 
   void send(Object data) {
+    if (isDisposed) return;
     if (connectionStatus == ConnectionStatus.closed) {
       connect();
     }
     if (socket != null && socket!.readyState == html.WebSocket.OPEN) {
-      socket!.send(data.toJSBox);
+      socket!.send(switch (data) {
+        String text => text.toJS,
+        Uint8List bytes => bytes.toJS,
+        List<int> bytes => Uint8List.fromList(bytes).toJS,
+        _ => throw ArgumentError.value(data, 'data', 'Expected text or bytes'),
+      });
     } else {
       Get.log('WebSocket not connected, message $data not sent');
     }

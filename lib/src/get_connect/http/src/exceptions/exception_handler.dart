@@ -1,8 +1,11 @@
 import 'dart:async' as async_lib show TimeoutException;
-import 'dart:io';
+
+import 'package:http_parser/http_parser.dart' show parseHttpDate;
 
 import '../response/response.dart';
 import 'exceptions.dart';
+import 'network_exception_stub.dart'
+    if (dart.library.io) 'network_exception_io.dart';
 import 'result.dart';
 
 /// Handles HTTP exceptions and converts responses to appropriate exception types.
@@ -118,39 +121,12 @@ class ExceptionHandler {
       return error;
     }
 
-    if (error is SocketException) {
-      return NetworkException(
-        'Network connection failed: ${error.message}',
-        uri: uri,
-        errorType: _classifySocketException(error),
-        stackTrace: stackTrace,
-      );
-    }
-
     if (error is async_lib.TimeoutException) {
       final timeoutError = error;
       return TimeoutException(
         'Request timed out: ${timeoutError.message ?? 'No response received'}',
         uri: uri,
         duration: timeoutError.duration,
-        stackTrace: stackTrace,
-      );
-    }
-
-    if (error is HandshakeException) {
-      return NetworkException(
-        'SSL/TLS handshake failed: ${error.message}',
-        uri: uri,
-        errorType: NetworkErrorType.sslHandshakeFailed,
-        stackTrace: stackTrace,
-      );
-    }
-
-    if (error is CertificateException) {
-      return NetworkException(
-        'Certificate verification failed: ${error.message}',
-        uri: uri,
-        errorType: NetworkErrorType.sslHandshakeFailed,
         stackTrace: stackTrace,
       );
     }
@@ -163,38 +139,8 @@ class ExceptionHandler {
       );
     }
 
-    return GetHttpException(error.toString(), uri: uri, stackTrace: stackTrace);
-  }
-
-  /// Classifies a SocketException into a NetworkErrorType.
-  static NetworkErrorType _classifySocketException(SocketException error) {
-    final message = error.message.toLowerCase();
-    final osErrorMessage = error.osError?.message;
-    final osError = osErrorMessage?.toLowerCase() ?? '';
-
-    if (message.contains('no route to host') ||
-        message.contains('network is unreachable') ||
-        osError.contains('no internet')) {
-      return NetworkErrorType.noInternet;
-    }
-
-    if (message.contains('failed host lookup') ||
-        message.contains('getaddrinfo') ||
-        osError.contains('name or service not known')) {
-      return NetworkErrorType.dnsLookupFailed;
-    }
-
-    if (message.contains('connection refused') ||
-        osError.contains('connection refused')) {
-      return NetworkErrorType.connectionRefused;
-    }
-
-    if (message.contains('connection reset') ||
-        osError.contains('connection reset')) {
-      return NetworkErrorType.connectionReset;
-    }
-
-    return NetworkErrorType.unknown;
+    return classifyPlatformNetworkException(error, uri, stackTrace) ??
+        GetHttpException(error.toString(), uri: uri, stackTrace: stackTrace);
   }
 
   /// Extracts the authentication scheme from headers.
@@ -227,7 +173,7 @@ class ExceptionHandler {
 
     // Try parsing as HTTP date
     try {
-      final date = HttpDate.parse(retryAfter);
+      final date = parseHttpDate(retryAfter);
       return date.difference(DateTime.now());
     } catch (_) {
       return null;
