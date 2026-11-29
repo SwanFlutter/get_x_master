@@ -1,19 +1,21 @@
 @TestOn('browser')
 library;
 
-import 'dart:io';
-
-import 'package:flutter_test/flutter_test.dart';
-import 'package:get_x_master/get_x_master.dart';
+import 'package:get_x_master/src/get_utils/src/platform/platform.dart';
+import 'package:test/test.dart';
+import 'package:web/web.dart' as web;
 
 void main() {
-  test('Platform test', () {
-    expect(GetPlatform.isAndroid, Platform.isAndroid);
-    expect(GetPlatform.isIOS, Platform.isIOS);
-    expect(GetPlatform.isFuchsia, Platform.isFuchsia);
-    expect(GetPlatform.isLinux, Platform.isLinux);
-    expect(GetPlatform.isMacOS, Platform.isMacOS);
-    expect(GetPlatform.isWindows, Platform.isWindows);
-    expect(GetPlatform.isWeb, true);
+  test('detects the browser and its host platform', () {
+    expect(GetPlatform.isWeb, isTrue);
+    expect(GetPlatform.isFuchsia, isFalse);
+    expect(
+      GetPlatform.isWindows,
+      web.window.navigator.userAgent.contains('Windows NT'),
+    );
+    expect(
+      GetPlatform.isDesktop,
+      GetPlatform.isWindows || GetPlatform.isMacOS || GetPlatform.isLinux,
+    );
   });
 }

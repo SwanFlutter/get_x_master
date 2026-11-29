@@ -29,8 +29,14 @@ void main() {
     );
 
     test('intlToCompactCurrencyFormatted should format compact currency', () {
-      expect("1234567".intlToCompactCurrencyFormatted(), contains("1.2M"));
-      expect("1234".intlToCompactCurrencyFormatted(), contains("1.2K"));
+      expect(
+        '1234567'.intlToCompactCurrencyFormatted(locale: 'en_US', symbol: r'$'),
+        r'$1.23M',
+      );
+      expect(
+        '1234'.intlToCompactCurrencyFormatted(locale: 'en_US', symbol: r'$'),
+        r'$1.23K',
+      );
       expect("invalid".intlToCompactCurrencyFormatted(), equals("invalid"));
     });
 
@@ -44,8 +50,8 @@ void main() {
     });
 
     test('intlToCompactFormatted should format numbers in compact form', () {
-      expect("1234567".intlToCompactFormatted(), contains("1.2M"));
-      expect("1234".intlToCompactFormatted(), contains("1.2K"));
+      expect('1234567'.intlToCompactFormatted(locale: 'en_US'), '1.23M');
+      expect('1234'.intlToCompactFormatted(locale: 'en_US'), '1.23K');
       expect("invalid".intlToCompactFormatted(), equals("invalid"));
     });
 

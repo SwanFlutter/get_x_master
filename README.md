@@ -46,7 +46,6 @@ GetX Master is a completely separate implementation that provides similar functi
 - [Flutter 3.50 readiness](#flutter-350-readiness)
   - [Module guides](#module-guides)
   - [What changed in injection and lifecycle](#what-changed-in-injection-and-lifecycle)
-  - [Badges that need infrastructure](#badges-that-need-infrastructure)
 - [🚀 Key Features](#-key-features)
 - [📦 Installation](#-installation)
 - [🎯 Quick Start](#-quick-start)
@@ -131,16 +130,6 @@ Each module documents its own behaviour and its own gotchas:
   249.1 ns for the previous "check registered, check prepared, then find"
   sequence over 1 000 000 iterations on the host VM.
 
-### Badges that need infrastructure
-
-The pub, GitHub, platform, license and hits badges above all resolve today. A
-build-status or coverage badge is deliberately not listed yet: this repository
-has no CI workflow, and the package currently depends on `getxm_rx` through a
-local `path:` dependency, so CI only goes green once that dependency is
-published (or vendored). Add `.github/workflows/` at that point and the badge
-next to the others.
-
-
 ## 🚀 Key Features
 
 GetX Master is a comprehensive Flutter framework that provides everything you need for modern app development:
@@ -200,11 +189,11 @@ GetX Master is a comprehensive Flutter framework that provides everything you ne
 
 ## 📦 Installation
 
-Add GetX Master to your `pubspec.yaml`:
+To use the `1.0.0-beta.2` prerelease, add GetX Master to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  get_x_master: ^1.0.0-beta.1
+  get_x_master: ^1.0.0-beta.2
 ```
 
 Then run:
@@ -215,12 +204,12 @@ flutter pub get
 
 ### Which version should I use?
 
-Flutter 3.47 moved Material and Cupertino into the standalone `material_ui` and `cupertino_ui` packages. Their types are not interchangeable with the ones in `package:flutter/material.dart`, so GetX Master has two lines:
+The `1.0.0` prerelease uses the standalone `material_ui` and `cupertino_ui` packages. Their types differ from those in Flutter's built-in Material and Cupertino libraries.
 
 | Your project | `pubspec.yaml` |
 |---|---|
-| Flutter 3.47+ using `material_ui` / `cupertino_ui` | `get_x_master: ^1.0.0-beta.1` (prerelease) |
-| Older Flutter, or not migrated yet | `get_x_master: '>=0.0.36 <1.0.0'` |
+| Flutter 3.50 or newer with Dart `^3.14.0` and the standalone UI packages | `get_x_master: ^1.0.0-beta.2` (prerelease) |
+| Older SDK or still using Flutter's built-in Material or Cupertino libraries | `get_x_master: '>=0.0.36 <1.0.0'` |
 
 To migrate your app to the standalone packages:
 
@@ -232,7 +221,9 @@ dart fix --apply
 
 If you set localization delegates manually, use `GlobalMaterialLocalizations.delegates` from `material_ui`.
 
-> **Note:** `get_x_master` 1.x requires Flutter 3.47 or newer (the minimum of `material_ui` / `cupertino_ui`). On an older Flutter, `pub` automatically picks the legacy `0.0.x` line. If one of your other dependencies still imports `package:flutter/material.dart`, wrap your app with `MaterialUiCompatibilityBridge` (see the [Flutter migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)).
+If one of your other dependencies still imports `package:flutter/material.dart`, see when to use `MaterialUiCompatibilityBridge` in the [Flutter migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui).
+
+See the [changelog](CHANGELOG.md) for release details.
 
 ## 🎯 Quick Start
 
@@ -1612,6 +1603,19 @@ We welcome contributions from the community! Here's how you can help:
 - Add tests for new features
 - Update documentation as needed
 - Ensure all tests pass before submitting
+
+### Running tests
+
+From the package root, run the Flutter suite (including the benchmarks) and
+the browser platform test:
+
+```bash
+flutter pub get
+flutter test
+dart test --platform chrome test/utils/platform_web_test.dart
+```
+
+Run `flutter test` from `example/` to check the example app.
 
 ### Community
 - **GitHub Issues** - For bug reports and feature requests

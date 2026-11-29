@@ -52,7 +52,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Home Page'), findsOneWidget);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TestHomePage), findsOneWidget);
+      expect(find.byType(TestSecondPage), findsNothing);
     });
 
     testWidgets('GetCupertinoApp handles navigation correctly', (tester) async {
@@ -66,7 +69,8 @@ void main() {
       await tester.tap(find.text('Go to Second'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Second Page'), findsOneWidget);
+      expect(find.byType(TestSecondPage), findsOneWidget);
+      expect(find.byType(TestNavigationPage), findsNothing);
     });
 
     testWidgets('GetCupertinoApp shows alert dialog with squircle', (

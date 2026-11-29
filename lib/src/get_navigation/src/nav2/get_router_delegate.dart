@@ -81,7 +81,7 @@ class GetDelegate extends RouterDelegate<GetNavConfig>
       key: navigatorKey,
       onPopPage: _onPopVisualRoute,
       pages: pages,
-      observers: [GetObserver(), if (extraObservers != null) ...extraObservers],
+      observers: [GetObserver(), ...?extraObservers],
       transitionDelegate:
           transitionDelegate ?? const DefaultTransitionDelegate<dynamic>(),
     );
@@ -431,7 +431,7 @@ class GetNavigator extends Navigator {
              },
          observers: [
            // GetObserver(),
-           if (observers != null) ...observers,
+           ...?observers,
          ],
          transitionDelegate:
              transitionDelegate ?? const DefaultTransitionDelegate<dynamic>(),

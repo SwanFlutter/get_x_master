@@ -513,10 +513,10 @@ extension StringNumberFormatter on String {
   ///
   /// Example:
   /// ```dart
-  /// String formattedNumber = "1234567".intlToCompactCurrencyFormatted();
-  /// // Result: "$1.2M"
-  /// String formattedNumber = "1234".intlToCompactCurrencyFormatted();
-  /// // Result: "$1.2K"
+  /// '1234567'.intlToCompactCurrencyFormatted(locale: 'en_US', symbol: r'$');
+  /// // Result: '$1.23M'
+  /// '1234'.intlToCompactCurrencyFormatted(locale: 'en_US', symbol: r'$');
+  /// // Result: '$1.23K'
   /// ```
   String intlToCompactCurrencyFormatted({
     String? locale,
@@ -565,10 +565,8 @@ extension StringNumberFormatter on String {
   ///
   /// Example:
   /// ```dart
-  /// String formattedNumber = "1234567".intlToCompactFormatted();
-  /// // Result: "1.2M"
-  /// String formattedNumber = "1234".intlToCompactFormatted();
-  /// // Result: "1.2K"
+  /// '1234567'.intlToCompactFormatted(locale: 'en_US'); // '1.23M'
+  /// '1234'.intlToCompactFormatted(locale: 'en_US'); // '1.23K'
   /// ```
   String intlToCompactFormatted({String? locale}) {
     try {

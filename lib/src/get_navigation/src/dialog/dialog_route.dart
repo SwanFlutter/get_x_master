@@ -59,19 +59,14 @@ class GetDialogRoute<T> extends PopupRoute<T> {
   ///   to a fade transition.
   /// * [settings]: Route settings for navigation.
   GetDialogRoute({
-    required RoutePageBuilder pageBuilder,
-    bool barrierDismissible = true,
-    String? barrierLabel,
-    Color barrierColor = const Color(0x80000000),
-    Duration transitionDuration = const Duration(milliseconds: 200),
-    RouteTransitionsBuilder? transitionBuilder,
+    required this._pageBuilder,
+    this._barrierDismissible = true,
+    this._barrierLabel,
+    this._barrierColor = const Color(0x80000000),
+    this._transitionDuration = const Duration(milliseconds: 200),
+    this._transitionBuilder,
     super.settings,
-  }) : _pageBuilder = pageBuilder,
-       _barrierDismissible = barrierDismissible,
-       _barrierLabel = barrierLabel,
-       _barrierColor = barrierColor,
-       _transitionDuration = transitionDuration,
-       _transitionBuilder = transitionBuilder {
+  }) {
     // Report route creation for tracking purposes
     RouterReportManager.reportCurrentRoute(this);
   }
