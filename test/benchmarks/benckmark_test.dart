@@ -162,9 +162,15 @@ void main() {
     watch.stop();
     final legacy = watch.elapsedMicroseconds;
 
-    debugPrint('$iterations find() in ${fast}us (${(fast * 1000 / iterations).toStringAsFixed(1)}ns each)');
-    debugPrint('$iterations legacy lookups in ${legacy}us (${(legacy * 1000 / iterations).toStringAsFixed(1)}ns each)');
-    debugPrint('find() is ${calculatePercentage(legacy, fast)}% faster than the legacy lookup');
+    debugPrint(
+      '$iterations find() in ${fast}us (${(fast * 1000 / iterations).toStringAsFixed(1)}ns each)',
+    );
+    debugPrint(
+      '$iterations legacy lookups in ${legacy}us (${(legacy * 1000 / iterations).toStringAsFixed(1)}ns each)',
+    );
+    debugPrint(
+      'find() is ${calculatePercentage(legacy, fast)}% faster than the legacy lookup',
+    );
     debugPrint('-----------');
     expect(fast, lessThan(legacy));
     Get.reset();

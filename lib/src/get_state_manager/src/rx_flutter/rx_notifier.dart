@@ -150,9 +150,8 @@ abstract class GetNotifier<T> extends Value<T> with GetLifeCycleBase {
   @mustCallSuper
   void onInit() {
     super.onInit();
-    ambiguate(
-      SchedulerBinding.instance,
-    )?.addPostFrameCallback((_) => onReady());
+    ambiguate(SchedulerBinding.instance)
+        ?.addPostFrameCallback((_) => onReady());
   }
 }
 

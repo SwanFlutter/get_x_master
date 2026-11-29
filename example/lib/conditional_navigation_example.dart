@@ -139,27 +139,17 @@ class StartPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Header
-                const Icon(
-                  Icons.navigation,
-                  size: 80,
-                  color: Colors.blue,
-                ),
+                const Icon(Icons.navigation, size: 80, color: Colors.blue),
                 const SizedBox(height: 16),
                 const Text(
                   'Conditional Navigation',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 const Text(
                   'Navigate dynamically based on conditions',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 32),
@@ -185,8 +175,9 @@ class StartPage extends StatelessWidget {
                 const SizedBox(height: 16),
                 _buildStatusCard(
                   title: 'Premium Status',
-                  status:
-                      controller.authService.isPremiumUser ? 'Premium' : 'Free',
+                  status: controller.authService.isPremiumUser
+                      ? 'Premium'
+                      : 'Free',
                   isActive: controller.authService.isPremiumUser,
                   onToggle: controller.togglePremium,
                 ),
@@ -195,18 +186,14 @@ class StartPage extends StatelessWidget {
                 // Navigation Examples
                 const Text(
                   'Try Navigation Methods:',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
 
                 // Example 1: Get.to() with condition
                 _buildExampleCard(
                   title: 'Get.to() - Conditional Push',
-                  description:
-                      'Navigate to HomePage if logged in, otherwise to LoginPage',
+                  description: 'Navigate to HomePage if logged in, otherwise to LoginPage',
                   condition: 'Login Status',
                   onPressed: () => controller.navigateWithCondition(type: 'to'),
                   color: Colors.blue,
@@ -216,8 +203,7 @@ class StartPage extends StatelessWidget {
                 // Example 2: Get.off() with condition
                 _buildExampleCard(
                   title: 'Get.off() - Conditional Replace',
-                  description:
-                      'Replace with HomePage if onboarding completed, otherwise OnboardingPage',
+                  description: 'Replace with HomePage if onboarding completed, otherwise OnboardingPage',
                   condition: 'Onboarding Status',
                   onPressed: () =>
                       controller.navigateWithCondition(type: 'off'),
@@ -228,8 +214,7 @@ class StartPage extends StatelessWidget {
                 // Example 3: Get.offAll() with condition
                 _buildExampleCard(
                   title: 'Get.offAll() - Conditional Clear All',
-                  description:
-                      'Clear all and go to Premium Dashboard if premium, otherwise HomePage',
+                  description: 'Clear all and go to Premium Dashboard if premium, otherwise HomePage',
                   condition: 'Premium Status',
                   onPressed: () =>
                       controller.navigateWithCondition(type: 'offAll'),
@@ -282,10 +267,7 @@ class StartPage extends StatelessWidget {
                 ],
               ),
             ),
-            ElevatedButton(
-              onPressed: onToggle,
-              child: const Text('Toggle'),
-            ),
+            ElevatedButton(onPressed: onToggle, child: const Text('Toggle')),
           ],
         ),
       ),
@@ -324,10 +306,7 @@ class StartPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              description,
-              style: const TextStyle(fontSize: 14),
-            ),
+            Text(description, style: const TextStyle(fontSize: 14)),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -401,8 +380,10 @@ class HomePage extends StatelessWidget {
               icon: const Icon(Icons.arrow_back),
               label: const Text('Go Back'),
               style: ElevatedButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
             ),
             ElevatedButton(
@@ -410,7 +391,7 @@ class HomePage extends StatelessWidget {
               onPressed: () {
                 Get.snackbar("title", "message");
               },
-            )
+            ),
           ],
         ),
       ),
@@ -457,8 +438,10 @@ class LoginPage extends StatelessWidget {
               label: const Text('Login & Go Back'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -487,8 +470,11 @@ class OnboardingPage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.accessibility_new,
-                size: 100, color: Colors.orange),
+            const Icon(
+              Icons.accessibility_new,
+              size: 100,
+              color: Colors.orange,
+            ),
             const SizedBox(height: 24),
             const Text(
               'Welcome! Complete Onboarding',
@@ -513,8 +499,10 @@ class OnboardingPage extends StatelessWidget {
               label: const Text('Complete Onboarding'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -565,8 +553,10 @@ class PremiumDashboard extends StatelessWidget {
               label: const Text('Go Back'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.purple,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
               ),
             ),
           ],

@@ -50,9 +50,7 @@ class _TestScreenresponsiveState extends State<TestScreenresponsive> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Test"),
-      ),
+      appBar: AppBar(title: Text("Test")),
       body: GetResponsiveBuilder(
         builder: (BuildContext context, ResponsiveData data) {
           final isMobile = data.isPhone;
@@ -61,7 +59,8 @@ class _TestScreenresponsiveState extends State<TestScreenresponsive> {
           final isDesktop = data.isDesktop;
 
           debugPrint(
-              "Screen Type - Mobile: $isMobile, Tablet: $isTablet, Laptop: $isLaptop, Desktop: $isDesktop");
+            "Screen Type - Mobile: $isMobile, Tablet: $isTablet, Laptop: $isLaptop, Desktop: $isDesktop",
+          );
           return SizedBox(
             width: context.width,
             height: context.height,
@@ -241,14 +240,16 @@ class SnackbarDialogDemo extends StatelessWidget {
             ElevatedButton(
               child: const Text("Snackbar (Top)"),
               onPressed: () {
-                Get.showSnackbar(const GetSnackBar(
-                  title: "Warning",
-                  message: "Please check your input",
-                  backgroundColor: Colors.amber,
-                  margin: EdgeInsets.all(15.0),
-                  duration: Duration(seconds: 2),
-                  snackPosition: SnackPosition.top,
-                ));
+                Get.showSnackbar(
+                  const GetSnackBar(
+                    title: "Warning",
+                    message: "Please check your input",
+                    backgroundColor: Colors.amber,
+                    margin: EdgeInsets.all(15.0),
+                    duration: Duration(seconds: 2),
+                    snackPosition: SnackPosition.top,
+                  ),
+                );
               },
             ),
             const SizedBox(height: 16),

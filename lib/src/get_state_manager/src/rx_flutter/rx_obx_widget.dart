@@ -180,11 +180,7 @@ class ObxValue<T extends RxInterface> extends ObxWidget {
   ///   initialValue: 0.obs,
   /// )
   /// ```
-  const ObxValue.named(
-    this.builder, {
-    required this.initialValue,
-    super.key,
-  });
+  const ObxValue.named(this.builder, {required this.initialValue, super.key});
 
   @override
   Widget build() => builder(initialValue);

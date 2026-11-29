@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get_x_master/get_x_master.dart';
+
 import '../controller/courses_controller.dart';
 
 /// Example page showing different ways to use GetBuilder with CoursesController

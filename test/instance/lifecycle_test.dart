@@ -46,14 +46,17 @@ void main() {
     expect(Get.isRegistered<ApiService>(), isFalse);
   });
 
-  test('a bare GetLifeCycleBase runs its lifecycle through the injector', () async {
-    final instance = Get.put(BareLifecycle());
+  test(
+    'a bare GetLifeCycleBase runs its lifecycle through the injector',
+    () async {
+      final instance = Get.put(BareLifecycle());
 
-    expect(instance.inits, 1);
+      expect(instance.inits, 1);
 
-    await Get.delete<BareLifecycle>();
-    expect(instance.closes, 1);
-  });
+      await Get.delete<BareLifecycle>();
+      expect(instance.closes, 1);
+    },
+  );
 
   test('a lazy GetConnect factory is started on first find', () {
     Get.smartLazyPut(() => ApiService(), autoRemove: false);

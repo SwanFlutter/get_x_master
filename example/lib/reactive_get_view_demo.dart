@@ -41,8 +41,8 @@ class CounterController extends GetXController {
 
   void toggleMessage() =>
       message.value = message.value == 'Hello ReactiveGetView!'
-          ? 'ReactiveGetView is Amazing!'
-          : 'Hello ReactiveGetView!';
+      ? 'ReactiveGetView is Amazing!'
+      : 'Hello ReactiveGetView!';
 
   void toggleVisibility() => isVisible.value = !isVisible.value;
 
@@ -88,11 +88,13 @@ class CounterViewPage extends StatelessWidget {
             backgroundColor: Colors.blue,
             foregroundColor: Colors.white,
             actions: [
-              Obx(() => IconButton(
-                    icon: const Icon(Icons.info),
-                    onPressed: controller.toggleMessage,
-                    tooltip: controller.message.value,
-                  )),
+              Obx(
+                () => IconButton(
+                  icon: const Icon(Icons.info),
+                  onPressed: controller.toggleMessage,
+                  tooltip: controller.message.value,
+                ),
+              ),
             ],
           ),
           body: SingleChildScrollView(
@@ -101,62 +103,72 @@ class CounterViewPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Counter section
-                Obx(() => controller.isVisible.value
-                    ? Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            children: [
-                              Obx(() => Text(
+                Obx(
+                  () => controller.isVisible.value
+                      ? Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              children: [
+                                Obx(
+                                  () => Text(
                                     'Count: ${controller.count.value}',
                                     style: const TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
                                     ),
-                                  )),
-                              const SizedBox(height: 16),
-                              Obx(() => controller.isLoading.value
-                                  ? const CircularProgressIndicator()
-                                  : ElevatedButton(
-                                      onPressed: controller.increment,
-                                      child: const Text('Increment Counter'),
-                                    )),
-                            ],
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                Obx(
+                                  () => controller.isLoading.value
+                                      ? const CircularProgressIndicator()
+                                      : ElevatedButton(
+                                          onPressed: controller.increment,
+                                          child: const Text(
+                                            'Increment Counter',
+                                          ),
+                                        ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : const Card(
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text('Counter is hidden'),
                           ),
                         ),
-                      )
-                    : const Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text('Counter is hidden'),
-                        ),
-                      )),
+                ),
 
                 const SizedBox(height: 20),
 
                 // Control buttons
-                Obx(() => Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        ElevatedButton(
-                          onPressed: controller.toggleMessage,
-                          child: const Text('Toggle Message'),
+                Obx(
+                  () => Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      ElevatedButton(
+                        onPressed: controller.toggleMessage,
+                        child: const Text('Toggle Message'),
+                      ),
+                      ElevatedButton(
+                        onPressed: controller.toggleVisibility,
+                        child: Text(
+                          controller.isVisible.value
+                              ? 'Hide Counter'
+                              : 'Show Counter',
                         ),
-                        ElevatedButton(
-                          onPressed: controller.toggleVisibility,
-                          child: Text(
-                            controller.isVisible.value
-                                ? 'Hide Counter'
-                                : 'Show Counter',
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: controller.addItem,
-                          child: const Text('Add Item'),
-                        ),
-                      ],
-                    )),
+                      ),
+                      ElevatedButton(
+                        onPressed: controller.addItem,
+                        child: const Text('Add Item'),
+                      ),
+                    ],
+                  ),
+                ),
 
                 const SizedBox(height: 20),
 
@@ -175,10 +187,12 @@ class CounterViewPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Obx(() => Text(
-                      'Search Query: "${controller.searchQuery.value}"',
-                      style: const TextStyle(fontStyle: FontStyle.italic),
-                    )),
+                Obx(
+                  () => Text(
+                    'Search Query: "${controller.searchQuery.value}"',
+                    style: const TextStyle(fontStyle: FontStyle.italic),
+                  ),
+                ),
 
                 const SizedBox(height: 20),
 
@@ -188,59 +202,65 @@ class CounterViewPage extends StatelessWidget {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                Obx(() => controller.items.isEmpty
-                    ? Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Text(
-                            'No items yet. Add some items or search to see results.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.grey[600]),
+                Obx(
+                  () => controller.items.isEmpty
+                      ? Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(
+                              'No items yet. Add some items or search to see results.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.grey[600]),
+                            ),
                           ),
-                        ),
-                      )
-                    : Column(
-                        children: controller.items.asMap().entries.map(
-                          (entry) {
+                        )
+                      : Column(
+                          children: controller.items.asMap().entries.map((
+                            entry,
+                          ) {
                             return Card(
                               child: ListTile(
                                 title: Text(entry.value),
                                 trailing: IconButton(
-                                  icon: const Icon(Icons.delete,
-                                      color: Colors.red),
+                                  icon: const Icon(
+                                    Icons.delete,
+                                    color: Colors.red,
+                                  ),
                                   onPressed: () =>
                                       controller.removeItem(entry.key),
                                 ),
                               ),
                             );
-                          },
-                        ).toList(),
-                      )),
+                          }).toList(),
+                        ),
+                ),
 
                 const SizedBox(height: 20),
 
                 // Message display
-                Obx(() => Card(
-                      color: Colors.blue.shade50,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.message, color: Colors.blue),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                controller.message.value,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                Obx(
+                  () => Card(
+                    color: Colors.blue.shade50,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.message, color: Colors.blue),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              controller.message.value,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    )),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

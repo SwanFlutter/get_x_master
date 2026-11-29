@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter/widgets.dart' show RouterDelegate, RouteInformationParser;
+import 'package:flutter/widgets.dart'
+    show RouterDelegate, RouteInformationParser;
 
 // The reactive core lives in `package:getxm_rx`. Only the Flutter specific
 // members of the entry point are added here, so `Get` keeps the exact API the

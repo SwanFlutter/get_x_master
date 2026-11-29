@@ -8,7 +8,8 @@ import '../../../get_instance/src/get_instance.dart';
 import 'rx_disposable.dart';
 
 typedef GetXControllerBuilder<T extends DisposableInterface> = Widget Function(
-    T controller);
+  T controller,
+);
 
 class GetX<T extends DisposableInterface> extends StatefulWidget {
   final GetXControllerBuilder<T> builder;

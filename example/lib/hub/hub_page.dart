@@ -49,10 +49,12 @@ class _HubPageState extends State<HubPage> {
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return demoRegistry;
     return demoRegistry
-        .where((e) =>
-            e.title.toLowerCase().contains(q) ||
-            e.subtitle.toLowerCase().contains(q) ||
-            e.category.label.toLowerCase().contains(q))
+        .where(
+          (e) =>
+              e.title.toLowerCase().contains(q) ||
+              e.subtitle.toLowerCase().contains(q) ||
+              e.category.label.toLowerCase().contains(q),
+        )
         .toList();
   }
 
@@ -132,7 +134,9 @@ class _HubPageState extends State<HubPage> {
                 style: Theme.of(context).textTheme.labelMedium,
               ),
               const Spacer(),
-              Text('✓ ${_settings.passed.length}   ✗ ${_settings.failed.length}   / $total'),
+              Text(
+                '✓ ${_settings.passed.length}   ✗ ${_settings.failed.length}   / $total',
+              ),
             ],
           ),
         ),
@@ -162,9 +166,7 @@ class _HubPageState extends State<HubPage> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
         child: Text(
           category.label,
-          style: Theme.of(context)
-              .textTheme
-              .titleSmall
+          style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
       ),
@@ -178,14 +180,12 @@ class _HubPageState extends State<HubPage> {
 
     return ListTile(
       leading: Icon(
-        entry.style == DemoStyle.cupertino
-            ? Icons.phone_iphone
-            : Icons.android,
+        entry.style == DemoStyle.cupertino ? Icons.phone_iphone : Icons.android,
         color: passed
             ? Colors.green
             : failed
-                ? Colors.red
-                : null,
+            ? Colors.red
+            : null,
       ),
       title: Text(entry.title),
       subtitle: Text(entry.subtitle),
@@ -203,10 +203,7 @@ class _HubPageState extends State<HubPage> {
           ),
           IconButton(
             tooltip: 'Mark as broken',
-            icon: Icon(
-              Icons.cancel,
-              color: failed ? Colors.red : Colors.grey,
-            ),
+            icon: Icon(Icons.cancel, color: failed ? Colors.red : Colors.grey),
             onPressed: () => _settings.mark(entry.title, ok: false),
           ),
         ],

@@ -54,7 +54,8 @@ class _TestValidatePassswordState extends State<TestValidatePasssword> {
     // Debug print
     debugPrint('Password: $value');
     debugPrint(
-        'Has Upper: $_hasUppercase, Has Lower: $_hasLowercase, Has Digit: $_hasDigit, Has Special: $_hasSpecialChar');
+      'Has Upper: $_hasUppercase, Has Lower: $_hasLowercase, Has Digit: $_hasDigit, Has Special: $_hasSpecialChar',
+    );
   }
 
   Widget _buildValidationItem(String text, bool isValid) {
@@ -85,9 +86,7 @@ class _TestValidatePassswordState extends State<TestValidatePasssword> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Validate Password"),
-      ),
+      appBar: AppBar(title: const Text("Validate Password")),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -115,8 +114,8 @@ class _TestValidatePassswordState extends State<TestValidatePasssword> {
                 _passwordStrength < 0.4
                     ? Colors.red
                     : _passwordStrength < 0.7
-                        ? Colors.orange
-                        : Colors.green,
+                    ? Colors.orange
+                    : Colors.green,
               ),
             ),
             const SizedBox(height: 10),
@@ -126,8 +125,8 @@ class _TestValidatePassswordState extends State<TestValidatePasssword> {
                 color: _passwordStrength < 0.4
                     ? Colors.red
                     : _passwordStrength < 0.7
-                        ? Colors.orange
-                        : Colors.green,
+                    ? Colors.orange
+                    : Colors.green,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
@@ -139,10 +138,7 @@ class _TestValidatePassswordState extends State<TestValidatePasssword> {
 
             const Text(
               'شرایط رمز عبور:',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 10),
 
@@ -156,18 +152,9 @@ class _TestValidatePassswordState extends State<TestValidatePasssword> {
                 'حداکثر ${validator.maxLength} کاراکتر (${_currentPassword.length}/${validator.maxLength})',
                 _hasMaxLength,
               ),
-            _buildValidationItem(
-              'حداقل یک حرف بزرگ (A-Z)',
-              _hasUppercase,
-            ),
-            _buildValidationItem(
-              'حداقل یک حرف کوچک (a-z)',
-              _hasLowercase,
-            ),
-            _buildValidationItem(
-              'حداقل یک عدد (0-9)',
-              _hasDigit,
-            ),
+            _buildValidationItem('حداقل یک حرف بزرگ (A-Z)', _hasUppercase),
+            _buildValidationItem('حداقل یک حرف کوچک (a-z)', _hasLowercase),
+            _buildValidationItem('حداقل یک عدد (0-9)', _hasDigit),
             _buildValidationItem(
               'حداقل یک کاراکتر خاص (${validator.specialCharacters.join(" ")})',
               _hasSpecialChar,

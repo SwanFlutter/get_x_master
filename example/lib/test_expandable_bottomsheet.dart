@@ -7,9 +7,7 @@ class TestExpandableBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Expandable BottomSheet Demo'),
-      ),
+      appBar: AppBar(title: const Text('Expandable BottomSheet Demo')),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -162,10 +160,7 @@ class TestExpandableBottomSheet extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 16),
         const Text('This is the content of the bottom sheet'),

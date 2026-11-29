@@ -10,11 +10,7 @@ class Post {
   Post({required this.id, required this.title, required this.body});
 
   factory Post.fromJson(Map<String, dynamic> json) {
-    return Post(
-      id: json['id'],
-      title: json['title'],
-      body: json['body'],
-    );
+    return Post(id: json['id'], title: json['title'], body: json['body']);
   }
 }
 
@@ -171,8 +167,8 @@ class AsyncBuilderExample extends StatelessWidget {
             const Icon(Icons.check_circle, color: Colors.green),
             const SizedBox(width: 12),
             Expanded(
-                child:
-                    Text("Directly fetched ${posts.length} posts via Future.")),
+              child: Text("Directly fetched ${posts.length} posts via Future."),
+            ),
           ],
         ),
         // keepDataOnReload: true, // Default
@@ -195,9 +191,10 @@ class AsyncBuilderExample extends StatelessWidget {
               Text(
                 "$count",
                 style: const TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.indigo),
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.indigo,
+                ),
               ),
             ],
           ),
@@ -209,18 +206,23 @@ class AsyncBuilderExample extends StatelessWidget {
   Widget _buildControlButtons(PostController controller) {
     return Column(
       children: [
-        const Text("Test Controller States:",
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        const Text(
+          "Test Controller States:",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: ElevatedButton(
                 onPressed: () => controller.loadPosts(fail: true),
-                style:
-                    ElevatedButton.styleFrom(backgroundColor: Colors.red[50]),
-                child: const Text("Trigger Error",
-                    style: TextStyle(color: Colors.red)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red[50],
+                ),
+                child: const Text(
+                  "Trigger Error",
+                  style: TextStyle(color: Colors.red),
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -228,9 +230,12 @@ class AsyncBuilderExample extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: () => controller.loadPosts(empty: true),
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange[50]),
-                child: const Text("Trigger Empty",
-                    style: TextStyle(color: Colors.orange)),
+                  backgroundColor: Colors.orange[50],
+                ),
+                child: const Text(
+                  "Trigger Empty",
+                  style: TextStyle(color: Colors.orange),
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -256,7 +261,7 @@ class AsyncBuilderExample extends StatelessWidget {
           color: Colors.black.withValues(alpha: 0.03),
           blurRadius: 10,
           offset: const Offset(0, 4),
-        )
+        ),
       ],
     );
   }

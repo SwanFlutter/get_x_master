@@ -298,7 +298,8 @@ class BottomSheetExpandableRoute<T> extends PopupRoute<T> {
               child: Container(
                 decoration: BoxDecoration(
                   // Box decoration for background color
-                  color: backgroundColor ??
+                  color:
+                      backgroundColor ??
                       sheetTheme.modalBackgroundColor ??
                       sheetTheme.backgroundColor,
                   boxShadow: elevation != null
@@ -312,16 +313,13 @@ class BottomSheetExpandableRoute<T> extends PopupRoute<T> {
                   borderRadius: BorderRadius.vertical(
                     top: startFromTop
                         ? Radius.zero
-                        : Radius.circular(
-                            borderRadius,
-                          ), // No BorderRadius at the top when startFromTop is true.
+                        : Radius.circular(borderRadius), // No BorderRadius at the top when startFromTop is true.
                     bottom: startFromTop
                         ? Radius.circular(borderRadius)
                         : Radius.zero,
                   ), // No BorderRadius at the bottom when startFromTop is false
                 ),
-                clipBehavior: Clip
-                    .antiAlias, // Use clipBehavior to properly apply borderRadius.
+                clipBehavior: Clip.antiAlias, // Use clipBehavior to properly apply borderRadius.
                 child: DraggableScrollableSheet(
                   snap: snap,
                   snapAnimationDuration: const Duration(milliseconds: 200),
@@ -335,8 +333,7 @@ class BottomSheetExpandableRoute<T> extends PopupRoute<T> {
                       child: Stack(
                         alignment: startFromTop
                             ? Alignment.bottomCenter
-                            : Alignment
-                                .topCenter, // تغییر alignment بر اساس startFromTop
+                            : Alignment.topCenter, // تغییر alignment بر اساس startFromTop
                         children: [
                           builder(context).paddingOnly(top: itemPaddingTop!),
                           // Container handle

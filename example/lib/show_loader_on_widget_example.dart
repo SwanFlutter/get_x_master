@@ -19,7 +19,9 @@ class LoaderExampleController extends GetXController {
     // Simulate a network request or any async task
     await Future.delayed(const Duration(seconds: 2));
     CustomToast.success(
-        title: "Success", description: "Logged in successfully!");
+      title: "Success",
+      description: "Logged in successfully!",
+    );
   }
 
   void checkLogin() async {
@@ -100,26 +102,24 @@ class ShowLoaderOnWidgetExample extends GetView<LoaderExampleController> {
             const SizedBox(height: 32),
 
             // Reactive Button using Obx
-            Obx(() => ElevatedButton(
-                  key: controller.targetKey,
-                  onPressed:
-                      controller.isLoading ? null : controller.checkLogin,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 56),
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.blue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+            Obx(
+              () => ElevatedButton(
+                key: controller.targetKey,
+                onPressed: controller.isLoading ? null : controller.checkLogin,
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 56),
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: Colors.blue,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: controller.isLoading
-                      ? const SizedBox.shrink()
-                      : const Text(
-                          'Login',
-                          style: TextStyle(fontSize: 18),
-                        ),
-                )),
+                ),
+                child: controller.isLoading
+                    ? const SizedBox.shrink()
+                    : const Text('Login', style: TextStyle(fontSize: 18)),
+              ),
+            ),
           ],
         ),
       ),
@@ -288,10 +288,7 @@ class CustomToast {
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                     ),
                   ],
                 ],
