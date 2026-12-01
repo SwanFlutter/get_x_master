@@ -1,4 +1,3 @@
-
 import '../../../../get_x_master.dart';
 
 /// Mixin to provide responsive behavior for widgets.

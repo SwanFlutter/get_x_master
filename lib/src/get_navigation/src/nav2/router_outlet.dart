@@ -1,4 +1,3 @@
-
 import '../../../../get_x_master.dart';
 
 /// A generic router outlet widget that manages navigation state and renders

@@ -1,4 +1,3 @@
-
 import '../../../../get_x_master.dart';
 
 /// Unlike GetXController, which serves to control events on each of its pages,

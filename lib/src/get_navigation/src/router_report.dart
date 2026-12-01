@@ -1,6 +1,5 @@
 import 'dart:collection';
 
-
 import '../../../get_x_master.dart';
 
 class RouterReportManager<T> {
