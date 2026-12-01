@@ -1,4 +1,3 @@
-
 import '../../../../get_x_master.dart';
 
 class GetMaterialController extends SuperController {

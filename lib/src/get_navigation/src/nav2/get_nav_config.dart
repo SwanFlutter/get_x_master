@@ -1,4 +1,3 @@
-
 import '../../../../get_x_master.dart';
 
 /// A navigation configuration class that enables direct navigation to sub-routes
