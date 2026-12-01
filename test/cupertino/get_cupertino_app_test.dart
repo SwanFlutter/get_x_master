@@ -12,6 +12,11 @@ void main() {
       );
 
       expect(find.text('Test'), findsOneWidget);
+      final context = tester.element(find.byType(CupertinoPageScaffold));
+      expect(
+        CupertinoLocalizations.of(context),
+        isA<DefaultCupertinoLocalizations>(),
+      );
     });
 
     testWidgets('GetCupertinoApp with new features builds successfully', (
@@ -56,6 +61,11 @@ void main() {
 
       expect(find.byType(TestHomePage), findsOneWidget);
       expect(find.byType(TestSecondPage), findsNothing);
+      final context = tester.element(find.byType(CupertinoPageScaffold));
+      expect(
+        CupertinoLocalizations.of(context),
+        isA<DefaultCupertinoLocalizations>(),
+      );
     });
 
     testWidgets('GetCupertinoApp handles navigation correctly', (tester) async {

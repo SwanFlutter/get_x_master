@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 
 import '../../../../get_x_master.dart';
 

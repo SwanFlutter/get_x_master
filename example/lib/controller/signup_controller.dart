@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:example/model/user_model.dart';
 import 'package:get_x_master/get_x_master.dart';
 import 'package:get_x_storage/get_x_storage.dart';
-import 'package:material_ui/material_ui.dart';
 
 class SignupController extends GetXController {
   static SignupController get to => Get.smartFind<SignupController>();

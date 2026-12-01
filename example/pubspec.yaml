@@ -15,7 +15,7 @@ dependencies:
     path: ../
   get_x_storage: ^0.2.0
   intl: ^0.20.3
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
   toastification: ^2.3.0
 
 dev_dependencies:

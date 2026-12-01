@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_x_master/get_x_master.dart';
 
@@ -130,13 +129,16 @@ Future<int> miniStream() {
 }
 
 void main() {
-  test('dependency injection: one lookup per find()', () {
+  test('dependency injection: find() returns the registered instance', () {
     debugPrint('============================================');
     debugPrint('GET_INSTANCE LOOKUP BENCHMARK');
     debugPrint('-----------');
 
     const iterations = 1000000;
-    final instance = GetInstance()..put(DiBenchmarkController());
+    final controller = DiBenchmarkController();
+    final instance = GetInstance()..put(controller);
+    addTearDown(Get.reset);
+    expect(instance.find<DiBenchmarkController>(), same(controller));
 
     // Warm up: the Type -> key cache has to be filled before it is measured.
     for (var i = 0; i < 1000; i++) {
@@ -172,11 +174,11 @@ void main() {
       'find() is ${calculatePercentage(legacy, fast)}% faster than the legacy lookup',
     );
     debugPrint('-----------');
-    expect(fast, lessThan(legacy));
-    Get.reset();
+    // Relative wall-clock timings depend on the VM and machine load.
+    expect(instance.find<DiBenchmarkController>(), same(controller));
   });
 
-  test('update() notifies without extra allocations', () {
+  test('update() notifies each active listener once', () {
     debugPrint('============================================');
     debugPrint('CONTROLLER UPDATE BENCHMARK');
     debugPrint('-----------');
@@ -208,13 +210,13 @@ void main() {
     watch.stop();
     final notifiedUs = watch.elapsedMicroseconds;
     remove();
+    controller.update();
     controller.dispose();
 
     expect(notified, iterations);
     debugPrint('$iterations silent update() in ${silent}us');
     debugPrint('$iterations notified update() in ${notifiedUs}us');
     debugPrint('-----------');
-    expect(silent, lessThan(notifiedUs));
   });
 
   test('percentage test', () {

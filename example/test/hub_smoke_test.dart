@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:example/hub/hub_app.dart';
 import 'package:example/hub/hub_settings.dart';
 import 'package:get_x_master/get_x_master.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   setUp(() {
