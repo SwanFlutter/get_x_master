@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:get_x_master/get_x_master.dart';
 
 /// مثال دسترسی یکپارچه به تمام متدهای Responsive در GetResponsiveBuilder

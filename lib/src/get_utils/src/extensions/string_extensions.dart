@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../get_x_master.dart';

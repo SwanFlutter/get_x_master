@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_x_master/get_x_master.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// A controller that behaves like a real theme + initial-data controller:
 /// it holds state that must survive navigation.

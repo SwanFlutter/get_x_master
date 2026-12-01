@@ -3,6 +3,8 @@
 /// injection, and route management in a quick and practical way.
 library;
 
+export 'package:material_ui/material_ui.dart';
+
 export 'src/get_animations/index.dart';
 export 'src/get_common/get_reset.dart';
 export 'src/get_connect/connect.dart';

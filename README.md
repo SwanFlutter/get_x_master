@@ -49,6 +49,7 @@ GetX Master is a completely separate implementation that provides similar functi
 - [🚀 Key Features](#-key-features)
 - [📦 Installation](#-installation)
 - [🎯 Quick Start](#-quick-start)
+- [Troubleshooting](#troubleshooting)
 - [🏗️ Core Components](#️-core-components)
   - [State Management](#state-management)
   - [Navigation Management](#navigation-management)
@@ -90,7 +91,7 @@ This package is already on the new structure:
 
 | Change in 3.50 | Status here |
 |----------------|-------------|
-| `package:flutter/material.dart` deprecated in favour of standalone `material_ui` | used throughout: 34 files import `package:material_ui/material_ui.dart` |
+| `package:flutter/material.dart` deprecated in favour of standalone `material_ui` | `get_x_master` uses and re-exports `material_ui` |
 | `package:flutter/cupertino.dart` deprecated in favour of `cupertino_ui` | used throughout, via `package:cupertino_ui/cupertino_ui.dart` |
 | `dart:html`, `dart:js`, `dart:js_util`, `package:js` deprecated | not used anywhere; the web layer uses `dart:js_interop` + `package:web` |
 | WASM-friendly conditional imports | the stubs switch on `dart.library.js_interop`, not `dart.library.html` |
@@ -189,11 +190,13 @@ GetX Master is a comprehensive Flutter framework that provides everything you ne
 
 ## 📦 Installation
 
-To use the `1.0.0-beta.2` prerelease, add GetX Master to your `pubspec.yaml`:
+`1.0.0-beta.3` requires Flutter 3.50 or newer and Dart 3.14 or newer.
+If you're upgrading from `1.0.0-beta.2`, update the constraint in
+`pubspec.yaml`:
 
 ```yaml
 dependencies:
-  get_x_master: ^1.0.0-beta.2
+  get_x_master: ^1.0.0-beta.3
 ```
 
 Then run:
@@ -202,91 +205,77 @@ Then run:
 flutter pub get
 ```
 
+Use `package:get_x_master/get_x_master.dart` in files that need GetX Master
+or Material widgets. You only need to declare `material_ui` as a direct
+dependency if your app imports it directly. Declare and import `cupertino_ui`
+directly in apps that use its Cupertino widgets.
+
 ### Which version should I use?
 
 The `1.0.0` prerelease uses the standalone `material_ui` and `cupertino_ui` packages. Their types differ from those in Flutter's built-in Material and Cupertino libraries.
 
 | Your project | `pubspec.yaml` |
 |---|---|
-| Flutter 3.50 or newer with Dart `^3.14.0` and the standalone UI packages | `get_x_master: ^1.0.0-beta.2` (prerelease) |
+| Flutter 3.50 or newer with Dart `^3.14.0` and the standalone UI packages | `get_x_master: ^1.0.0-beta.3` (prerelease) |
 | Older SDK or still using Flutter's built-in Material or Cupertino libraries | `get_x_master: '>=0.0.36 <1.0.0'` |
 
-To migrate your app to the standalone packages:
+For an existing app with many legacy design imports, Flutter can migrate them
+to the standalone packages. You can then use the single GetX Master import in
+files that use Material:
 
 ```bash
-flutter pub add material_ui cupertino_ui
 dart fix --apply --code=migrate_design_widgets
-dart fix --apply
 ```
-
-If you set localization delegates manually, use `GlobalMaterialLocalizations.delegates` from `material_ui`.
-
-If one of your other dependencies still imports `package:flutter/material.dart`, see when to use `MaterialUiCompatibilityBridge` in the [Flutter migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui).
 
 See the [changelog](CHANGELOG.md) for release details.
 
 ## 🎯 Quick Start
 
-### 1. Setup GetMaterialApp
+### Set up GetMaterialApp
+
+On Flutter 3.50 and newer, use this single import for GetX Master and Material
+widgets. It exports `Scaffold`, `AppBar`, `ThemeData`, `Color`, and the rest
+of the `material_ui` API. Remove any `package:flutter/material.dart` imports
+from your app and tests.
 
 ```dart
-import 'package:material_ui/material_ui.dart';
 import 'package:get_x_master/get_x_master.dart';
 
-void main() {
-  runApp(MyApp());
+void main() => runApp(GetMaterialApp(
+  title: 'GetX Master Counter',
+  theme: ThemeData(
+    colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1565C0)),
+  ),
+  initialBinding: BindingsBuilder(() => Get.lazyPut(CounterController.new)),
+  home: const HomePage(),
+));
+
+class CounterController extends GetXController {
+  final count = 0.obs;
+  void increment() => count.value++;
 }
 
-class MyApp extends StatelessWidget {
+class HomePage extends ReactiveGetView<CounterController> {
+  const HomePage({super.key});
+
   @override
-  Widget build(BuildContext context) {
-    return GetMaterialApp(
-      title: 'GetX Master Demo',
-      theme: ThemeData(primarySwatch: Colors.blue),
-      home: HomePage(),
+  Widget buildReactive(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('GetX Master Counter')),
+      body: Center(
+        child: Text(
+          'Count: ${controller.count.value}',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: controller.increment,
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
 ```
-
-**2. Create a Controller**
-
-> **Note:** The "X" in `GetXController` must be uppercase.
-
-```dart
-class CounterController extends GetXController {
-  var count = 0.obs; // .obs makes it reactive
-  void increment() => count++;
-}
-```
-
-
-
-4.  **Use ReactiveGetView for Automatic Updates**
-
-```dart
-class HomePage extends ReactiveGetView<CounterController> {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('GetX Master Counter')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Count: ${controller.count}',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: controller.increment,
-            child: Icon(Icons.add),
-          ),
-        );
-      }
-    }
-    ```
 
 ### 🚀 Quick Start with Cupertino
 
@@ -326,6 +315,42 @@ class HomePage extends StatelessWidget {
   }
 }
 ```
+
+## Troubleshooting
+
+### No MaterialLocalizations found
+
+Check your app and test files for `package:flutter/material.dart`. Replace it
+with `package:get_x_master/get_x_master.dart`, or with
+`package:material_ui/material_ui.dart` if the file only needs Material.
+`GetMaterialApp` registers the `material_ui` type of `MaterialLocalizations`;
+a legacy widget looks up a different type. If the widget comes from a dependency,
+update that dependency to a version that uses `material_ui`. See the
+[Flutter migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#decoupled-localizations).
+
+For translated Material controls, include the locale in `supportedLocales`.
+`GetMaterialApp` supplies `GlobalMaterialLocalizations.delegates` and gives
+your custom delegates priority. `fallbackLocale` is for GetX Master strings
+accessed through `.tr`. With this configuration, the page shows the Persian
+translation of the back button tooltip:
+
+```dart
+import 'package:get_x_master/get_x_master.dart';
+
+void main() => runApp(GetMaterialApp(
+  locale: const Locale('fa', 'IR'),
+  supportedLocales: const [Locale('en', 'US'), Locale('fa', 'IR')],
+  home: Builder(builder: (context) {
+    final labels = MaterialLocalizations.of(context);
+    return Scaffold(appBar: AppBar(title: Text(labels.backButtonTooltip)));
+  }),
+));
+```
+
+For a Cupertino app with locales other than English, use
+`GlobalCupertinoLocalizations.delegates` from `cupertino_ui`. If you use
+`material_ui` widgets under `GetCupertinoApp`, pass
+`GlobalMaterialLocalizations.delegates` so both design systems have delegates.
 
 ## 🏗️ Core Components
 

@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:get_x_master/get_x_master.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'demo_entry.dart';
 import 'demo_host.dart';

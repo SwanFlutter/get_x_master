@@ -263,7 +263,7 @@ class GetMaterialApp extends StatelessWidget {
             locale: Get.locale ?? locale,
             scaffoldMessengerKey:
                 scaffoldMessengerKey ?? Get.rootController.scaffoldMessengerKey,
-            localizationsDelegates: localizationsDelegates,
+            localizationsDelegates: _materialDelegates,
             localeListResolutionCallback: localeListResolutionCallback,
             localeResolutionCallback: localeResolutionCallback,
             supportedLocales: supportedLocales,
@@ -313,7 +313,7 @@ class GetMaterialApp extends StatelessWidget {
                 ThemeData.fallback(),
             themeMode: Get.rootController.themeMode ?? themeMode,
             locale: Get.locale ?? locale,
-            localizationsDelegates: localizationsDelegates,
+            localizationsDelegates: _materialDelegates,
             localeListResolutionCallback: localeListResolutionCallback,
             localeResolutionCallback: localeResolutionCallback,
             supportedLocales: supportedLocales,
@@ -329,6 +329,11 @@ class GetMaterialApp extends StatelessWidget {
             //   actions: actions,
           ),
   );
+
+  Iterable<LocalizationsDelegate<dynamic>> get _materialDelegates => [
+    ...?localizationsDelegates,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   Widget defaultBuilder(BuildContext context, Widget? child) {
     return Directionality(

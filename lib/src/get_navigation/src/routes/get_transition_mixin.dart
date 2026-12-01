@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../get_x_master.dart';
 import 'default_transitions.dart';

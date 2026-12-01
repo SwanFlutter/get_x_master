@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-beta.3
+
+- Aligned with Flutter 3.50: package is now fully material_ui-based; get_x_master re-exports material_ui so apps need a single import. Mixing the legacy flutter/material library is unsupported and causes 'No MaterialLocalizations found'.
+- Raised the minimum Flutter version to 3.50. Updated `material_ui` to `^1.12.0` and kept `cupertino_ui` at `^1.1.7`.
+- `GetMaterialApp` and `GetMaterialApp.router` load the standalone localization delegates for supported locales, including Persian, and give app-provided delegates priority. The public API is unchanged.
+- `GetCupertinoApp` and `GetCupertinoApp.router` use the default localization delegate from `cupertino_ui`.
+- Updated the quick start and added troubleshooting instructions for legacy Material imports and missing localization delegates.
+
 ## 1.0.0-beta.2
 
 - Restored Web and WebAssembly compatibility in GetConnect by isolating native network exceptions and parsing `Retry-After` without `dart:io`.

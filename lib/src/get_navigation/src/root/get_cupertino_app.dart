@@ -1,6 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show ThemeData;
 
 import '../../../get_core/get_core.dart';
 import '../../../get_instance/get_instance.dart';
@@ -263,6 +263,11 @@ class GetCupertinoApp extends StatelessWidget {
   final bool? restorationScopeId;
   final String? restorationId;
 
+  Iterable<LocalizationsDelegate<dynamic>> get _cupertinoDelegates => [
+    ...?localizationsDelegates,
+    DefaultCupertinoLocalizations.delegate,
+  ];
+
   @override
   Widget build(BuildContext context) => GetBuilder<GetMaterialController>(
     init: Get.rootController,
@@ -330,7 +335,7 @@ class GetCupertinoApp extends StatelessWidget {
       onGenerateTitle: onGenerateTitle,
       color: color,
       locale: Get.locale ?? locale,
-      localizationsDelegates: localizationsDelegates,
+      localizationsDelegates: _cupertinoDelegates,
       localeListResolutionCallback: localeListResolutionCallback,
       localeResolutionCallback: localeResolutionCallback,
       supportedLocales: supportedLocales,
@@ -365,7 +370,7 @@ class GetCupertinoApp extends StatelessWidget {
       onGenerateTitle: onGenerateTitle,
       color: color,
       locale: Get.locale ?? locale,
-      localizationsDelegates: localizationsDelegates,
+      localizationsDelegates: _cupertinoDelegates,
       localeListResolutionCallback: localeListResolutionCallback,
       localeResolutionCallback: localeResolutionCallback,
       supportedLocales: supportedLocales,
@@ -392,11 +397,10 @@ class GetCupertinoApp extends StatelessWidget {
   }
 
   Widget defaultBuilder(BuildContext context, Widget? child) {
+    final content = child ?? const SizedBox.shrink();
     return Directionality(
       textDirection: _getTextDirection(),
-      child: builder == null
-          ? (child ?? const Material())
-          : builder!(context, child ?? const Material()),
+      child: builder?.call(context, content) ?? content,
     );
   }
 

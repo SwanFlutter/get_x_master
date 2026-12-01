@@ -1,5 +1,4 @@
 import 'package:get_x_master/get_x_master.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'hub/hub_app.dart';
 import 'hub/hub_settings.dart';

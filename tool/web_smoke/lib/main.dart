@@ -2,7 +2,6 @@ import 'dart:async' show Completer;
 
 import 'package:flutter/semantics.dart' show SemanticsBinding;
 import 'package:get_x_master/get_x_master.dart';
-import 'package:material_ui/material_ui.dart';
 
 class ThemeController extends GetXController {
   final themeMode = ThemeMode.light.obs;
