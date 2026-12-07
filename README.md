@@ -1,7 +1,7 @@
 # 🚀 GetX Master
 
 
-[![pub package including pre-releases](https://img.shields.io/pub/v/get_x_master?include_prereleases&color=%23A0147B)](https://pub.dev/packages/get_x_master)
+[![pub package](https://img.shields.io/pub/v/get_x_master)](https://pub.dev/packages/get_x_master)
 [![Pub Points](https://img.shields.io/pub/points/get_x_master)](https://pub.dev/packages/get_x_master/score)
 [![Pub Likes](https://img.shields.io/pub/likes/get_x_master)](https://pub.dev/packages/get_x_master/score)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/SwanFlutter/get_x_master/blob/main/LICENSE)
@@ -190,13 +190,13 @@ GetX Master is a comprehensive Flutter framework that provides everything you ne
 
 ## 📦 Installation
 
-`1.0.0-beta.3` requires Flutter 3.50 or newer and Dart 3.14 or newer.
-If you're upgrading from `1.0.0-beta.2`, update the constraint in
+`1.0.0` requires Flutter 3.50 or newer and Dart 3.14 or newer.
+If you're upgrading from `1.0.0-beta.3`, update the constraint in
 `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  get_x_master: ^1.0.0-beta.3
+  get_x_master: ^1.0.0
 ```
 
 Then run:
@@ -212,11 +212,11 @@ directly in apps that use its Cupertino widgets.
 
 ### Which version should I use?
 
-The `1.0.0` prerelease uses the standalone `material_ui` and `cupertino_ui` packages. Their types differ from those in Flutter's built-in Material and Cupertino libraries.
+The `1.0.0` release uses the standalone `material_ui` and `cupertino_ui` packages. Their types differ from those in Flutter's built-in Material and Cupertino libraries.
 
 | Your project | `pubspec.yaml` |
 |---|---|
-| Flutter 3.50 or newer with Dart `^3.14.0` and the standalone UI packages | `get_x_master: ^1.0.0-beta.3` (prerelease) |
+| Flutter 3.50 or newer with Dart `^3.14.0` and the standalone UI packages | `get_x_master: ^1.0.0` |
 | Older SDK or still using Flutter's built-in Material or Cupertino libraries | `get_x_master: '>=0.0.36 <1.0.0'` |
 
 For an existing app with many legacy design imports, Flutter can migrate them

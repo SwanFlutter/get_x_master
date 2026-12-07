@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0
+
+First stable release of the `1.0.0` line. It promotes `1.0.0-beta.3` to stable with no code changes from that prerelease.
+
+- Requires Flutter 3.50 or newer and Dart 3.14 or newer, and builds on the standalone `material_ui` (`^1.12.0`) and `cupertino_ui` (`^1.1.7`) packages.
+- `get_x_master` re-exports `material_ui`, so apps need a single import. Mixing the legacy `flutter/material` library is unsupported and causes 'No MaterialLocalizations found'.
+- `GetMaterialApp` and `GetMaterialApp.router` load the standalone localization delegates for supported locales, including Persian, and give app-provided delegates priority. `GetCupertinoApp` and `GetCupertinoApp.router` use the default localization delegate from `cupertino_ui`.
+- `GetConnect` works on Web and WebAssembly, browser timeouts and canceled requests are handled, and text and binary WebSocket messages are correct in the browser.
+- Cupertino edge swipes follow the drag on routes that allow popping, snackbars clean up after swiping or closing, and iOS platform detection works in the browser.
+
+Upgrade with `get_x_master: ^1.0.0`. Projects on an older Flutter SDK, or still using Flutter's built-in Material or Cupertino libraries, should stay on `get_x_master: '>=0.0.36 <1.0.0'`.
+
 ## 1.0.0-beta.3
 
 - Aligned with Flutter 3.50: package is now fully material_ui-based; get_x_master re-exports material_ui so apps need a single import. Mixing the legacy flutter/material library is unsupported and causes 'No MaterialLocalizations found'.
