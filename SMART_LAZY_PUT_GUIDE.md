@@ -12,9 +12,10 @@ startup. This guide describes the current behaviour; the implementation lives in
 Get.smartLazyPut(
   () => MyController(),
   tag: null,
-  fenix: null,          // defaults to Get.smartManagement == keepFactory
+  fenix: null,          // defaults to true
   permanent: false,
   autoRemove: true,
+  scope: SmartScope.auto,
 );
 ```
 
@@ -30,10 +31,19 @@ Get.smartLazyPut(
 
 | Flag | Default | Behaviour |
 |------|---------|-----------|
-| `fenix` | `Get.smartManagement == SmartManagement.keepFactory` | Keeps the *factory* when the instance is deleted, so the next `find()` builds a **new** object. Handy for controllers that are cheap to recreate; useless for state you must keep. |
+| `fenix` | `true` | Keeps the *factory* when the instance is deleted, so the next `find()` builds a **new** object. This is what lets a controller survive `Get.offAll()` and be recreated on the next route. Pass `false` when the factory must be dropped with its route. Handy for controllers that are cheap to recreate; useless for state you must keep. |
 | `autoRemove` | `true` | `false` marks the instance permanent: SmartManagement, route disposal, `deleteAll()` and `GetBuilder.dispose()` all leave it alone. |
 | `permanent` | `false` | The explicit spelling of `autoRemove: false`. |
+| `scope` | `SmartScope.auto` | Where the instance lives. `auto`: app scope when registered before any route (`main()`, `initialBinding`), route scope inside a `GetPage` binding. `app`: always permanent. `route`: released with its route. Explicit `permanent` / `autoRemove: false` always force app scope. |
 | `tag` | `null` | Registers under a name so several instances of one type coexist. |
+
+## Which registration to use
+
+| API | Created | Default lifetime |
+|-----|---------|------------------|
+| `Get.put(x)` | immediately (eager) | Linked to the current route, so app wide when called in `main()` and route scoped in a Binding. |
+| `Get.lazyPut(() => x)` | on first `find()` | Released with the route that started it; the factory is kept only with `fenix: true` (or `SmartManagement.keepFactory`). |
+| `Get.smartLazyPut(() => x)` | on first `find()` | Auto: app wide at startup, route scoped in a route Binding. The factory is always kept unless `fenix: false`. |
 
 ## The theme and bootstrap-data case
 
@@ -56,6 +66,10 @@ Because the registration is permanent:
 - a `GetBuilder<ThemeController>` that created it does **not** delete it on
   dispose, so no `has been marked as permanent` error appears on every back
   gesture.
+
+Registered in `main()` (or in the `initialBinding`), plain `smartLazyPut()`
+already resolves to app scope through `SmartScope.auto`; `autoRemove: false` is
+the explicit spelling when you want it regardless of where it is registered.
 
 Before this, `smartLazyPut()` had no way to express "never remove this". The
 workaround - `Get.put(..., permanent: true)` - produced a `GetBuilder` that
@@ -89,13 +103,18 @@ that needs it.
 Register it with `autoRemove: false`, or set `Get.smartManagement =
 SmartManagement.keepFactory` for the whole app.
 
+**State survives logout** - an app-scoped controller is permanent on purpose.
+Reset it explicitly with `Get.reload<T>(force: true)` (same factory, new
+instance) or `Get.delete<T>(force: true)`. If it should die with the session
+route instead, register it there with `scope: SmartScope.route, fenix: true`.
+
 **`Get.delete()` returns `false`** - the instance is permanent. Pass `force: true`
 if that is really intended.
 
 ## Rules of thumb
 
-1. `smartLazyPut(..., autoRemove: false)` for app-wide state: theme, locale,
-   session, bootstrap data.
+1. `smartLazyPut()` at startup (or `autoRemove: false` anywhere) for app-wide
+   state: theme, locale, session, bootstrap data.
 2. `smartLazyPut()` in a route `Binding` for that route's controller.
 3. `Get.lazyPut(builder, fenix: true)` when the object is a disposable wrapper
    with no state worth keeping.

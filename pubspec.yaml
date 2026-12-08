@@ -1,6 +1,6 @@
 name: get_x_master
 description: "Independent Flutter state management, routing, and DI solution inspired by GetX with high performance."
-version: 1.0.0
+version: 1.1.0
 homepage: "https://github.com/SwanFlutter/get_x_master"
 repository: "https://github.com/SwanFlutter/get_x_master"
 issue_tracker: "https://github.com/SwanFlutter/get_x_master/issues"
@@ -22,8 +22,8 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
   
-  material_ui: ^1.12.0
-  cupertino_ui: ^1.1.7
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
   getxm_rx: ^1.0.0
   http_parser: ^4.1.2
   web: ^1.1.2

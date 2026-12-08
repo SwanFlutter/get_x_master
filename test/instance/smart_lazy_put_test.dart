@@ -41,6 +41,43 @@ class SecondController extends GetXController {
   static int instances = 0;
 }
 
+/// Registered once for the app, then used from several routes.
+class SessionController extends GetXController {
+  SessionController() {
+    instances++;
+  }
+
+  static int instances = 0;
+}
+
+class _SessionLoginPage extends StatelessWidget {
+  const _SessionLoginPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: GetBuilder<SessionController>(
+        builder: (_) => Column(
+          children: [
+            Text('login:${SessionController.instances}'),
+            TextButton(
+              onPressed: () => Get.offAllNamed('/main'),
+              child: const Text('go'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SessionMainPage extends StatelessWidget {
+  const _SessionMainPage();
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: Text('main'));
+}
+
 class _HomePage extends StatelessWidget {
   const _HomePage({this.title = 'home'});
 
@@ -71,6 +108,7 @@ void main() {
   setUp(() {
     ThemeController.resetCounters();
     SecondController.instances = 0;
+    SessionController.instances = 0;
     loggedErrors.clear();
     Get.log = (text, {bool isError = false}) {
       if (isError) loggedErrors.add(text);
@@ -115,6 +153,24 @@ void main() {
       expect(Get.find<ThemeController>(), same(first));
       expect(ThemeController.instances, 1);
       expect(loggedErrors, isEmpty);
+    });
+
+    test('outside a route the instance is app scoped by default', () {
+      Get.smartLazyPut(() => ThemeController());
+      final first = Get.find<ThemeController>();
+      Get.deleteAll();
+      expect(Get.find<ThemeController>(), same(first));
+      expect(ThemeController.instances, 1);
+      expect(loggedErrors, isEmpty);
+    });
+
+    test('scope: route opts out of the app scope', () {
+      Get.smartLazyPut(() => ThemeController(), scope: SmartScope.route);
+      Get.find<ThemeController>();
+      Get.deleteAll();
+      expect(Get.isRegistered<ThemeController>(), isTrue);
+      expect(() => Get.find<ThemeController>(), returnsNormally);
+      expect(ThemeController.instances, 2);
     });
   });
 
@@ -204,5 +260,76 @@ void main() {
         expect(loggedErrors, isEmpty);
       },
     );
+  });
+
+  group('route scope', () {
+    Future<void> pumpApp(
+      WidgetTester tester, {
+      bool inInitialBinding = false,
+      bool? fenix,
+    }) async {
+      final binding = BindingsBuilder(
+        () => Get.smartLazyPut(() => SessionController(), fenix: fenix),
+      );
+      await tester.pumpWidget(
+        GetMaterialApp(
+          initialBinding: inInitialBinding ? binding : null,
+          initialRoute: '/login',
+          getPages: [
+            GetPage(
+              name: '/login',
+              page: () => const _SessionLoginPage(),
+              binding: inInitialBinding ? null : binding,
+            ),
+            GetPage(name: '/main', page: () => const _SessionMainPage()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('in the initialBinding the instance is app scoped', (
+      tester,
+    ) async {
+      await pumpApp(tester, inInitialBinding: true);
+      final first = Get.find<SessionController>();
+
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+
+      expect(Get.smartFind<SessionController>(), same(first));
+      expect(SessionController.instances, 1);
+      expect(loggedErrors, isEmpty);
+    });
+
+    testWidgets(
+      'in a route binding it is released but rebuilt after Get.offAll',
+      (tester) async {
+        await pumpApp(tester);
+        expect(find.text('login:1'), findsOneWidget);
+
+        await tester.tap(find.text('go'));
+        await tester.pumpAndSettle();
+        expect(find.text('main'), findsOneWidget);
+
+        // The login route and its GetBuilder are gone. A later access from the
+        // main route must rebuild the controller, not throw
+        // '"SessionController" is not registered'.
+        Get.smartFind<SessionController>();
+        expect(SessionController.instances, 2);
+        expect(loggedErrors, isEmpty);
+      },
+    );
+
+    testWidgets('fenix: false still drops the factory with its route', (
+      tester,
+    ) async {
+      await pumpApp(tester, fenix: false);
+
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+
+      expect(() => Get.smartFind<SessionController>(), throwsStateError);
+    });
   });
 }

@@ -4,6 +4,23 @@ import '../../get_core/get_core.dart';
 import '../../get_navigation/src/router_report.dart';
 import 'lifecycle.dart';
 
+/// Decides the lifetime of an instance registered with
+/// [GetInstance.smartLazyPut].
+enum SmartScope {
+  /// App scope when no route is active at registration time (in `main()` or
+  /// in the `initialBinding`), route scope otherwise (inside a `GetPage`
+  /// binding).
+  auto,
+
+  /// One instance for the whole app: it is never linked to a route and
+  /// SmartManagement never removes it. Equivalent to `autoRemove: false`.
+  app,
+
+  /// Released with the route that started it. The factory is kept
+  /// (`fenix: true`), so a later `find()` builds a new instance.
+  route,
+}
+
 class InstanceInfo {
   final bool? isPermanent;
   final bool? isSingleton;
@@ -142,8 +159,9 @@ class GetInstance {
   /// - [builder]: creates the instance the first time it is requested.
   /// - [tag]: identifies this instance among the ones of the same type.
   /// - [fenix]: keeps the factory alive so a new instance is built after the
-  ///   old one was disposed. Defaults to
-  ///   `Get.smartManagement == SmartManagement.keepFactory`.
+  ///   old one was disposed. Defaults to `true`, so a controller registered
+  ///   here survives `Get.offAll()` and is recreated on the next request;
+  ///   pass `fenix: false` when the factory must be dropped with its route.
   ///   Note that a fenix controller is *recreated*, not preserved: its
   ///   `onInit()` runs again and its state is lost. For a controller holding
   ///   the theme or the initially loaded data, use [autoRemove] instead.
@@ -153,21 +171,39 @@ class GetInstance {
   ///   next time it is requested. Defaults to `true`.
   /// - [permanent]: explicit way to request the same behaviour as
   ///   `autoRemove: false`.
+  /// - [scope]: decides whether the instance is app wide or released with its
+  ///   route. [SmartScope.auto] (the default) picks app scope when it is
+  ///   registered before any route exists — in `main()` or in the
+  ///   `initialBinding` — and route scope when a route `Binding` registers it.
+  ///   [permanent] and `autoRemove: false` always force app scope.
   void smartLazyPut<S>(
     InstanceBuilderCallback<S> builder, {
     String? tag,
     bool? fenix,
     bool permanent = false,
     bool autoRemove = true,
+    SmartScope scope = SmartScope.auto,
   }) {
     // One lookup: `isPrepared` would ask the same map a second time and, since
     // nothing is registered yet, would report a bogus "not registered" error.
     if (_singl.containsKey(_getKey(S, tag))) return;
+
+    final resolvedScope = scope == SmartScope.auto
+        ? (RouterReportManager.hasActiveRoute
+              ? SmartScope.route
+              : SmartScope.app)
+        : scope;
+    final appScoped =
+        resolvedScope == SmartScope.app || permanent || !autoRemove;
+
     lazyPut<S>(
       builder,
       tag: tag,
-      fenix: fenix,
-      permanent: permanent || !autoRemove,
+      // Keep the factory by default: route disposal (e.g. `Get.offAll()`)
+      // deletes the instance, and the next `smartFind` must be able to
+      // rebuild it instead of throwing "not registered".
+      fenix: fenix ?? true,
+      permanent: appScoped,
     );
   }
 

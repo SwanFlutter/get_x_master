@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+### 🐛 Bug Fixes
+
+* **`smartLazyPut` keeps its factory by default again**: `smartLazyPut` passed `fenix: null` to `lazyPut`, which resolves to `false` with the default `SmartManagement.full`. A controller registered that way was fully removed when its route was disposed (for example by `Get.offAll()`), so the next `smartFind` / `Get.find` threw `"X" is not registered`. The `fenix` default is back to `true`, matching the `0.0.x` behaviour; pass `fenix: false` explicitly to drop the factory together with its route. Covered by a regression test in `test/instance/smart_lazy_put_test.dart`.
+
+### ✨ New Features
+
+* **New `SmartScope` for `smartLazyPut`**: the default `SmartScope.auto` gives app scope (permanent) when the registration happens before any route exists — in `main()` or in the `initialBinding` — and route scope inside a `GetPage` binding. `SmartScope.app` / `SmartScope.route` override it, and explicit `permanent: true` / `autoRemove: false` always force app scope. This keeps startup controllers such as a theme or session controller alive across navigation, while page controllers are still released with their route and rebuilt on demand.
+* **Runnable example**: `example/smart_scope/` is a standalone Windows-ready app that demonstrates every scope and ships an end-to-end test suite.
+
 ## 1.0.0
 
 First stable release of the `1.0.0` line. It promotes `1.0.0-beta.3` to stable with no code changes from that prerelease.

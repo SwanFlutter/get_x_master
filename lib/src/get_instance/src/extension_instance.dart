@@ -201,6 +201,7 @@ extension SmartLazyPut on GetInterface {
     bool? fenix,
     bool permanent = false,
     bool autoRemove = true,
+    SmartScope scope = SmartScope.auto,
   }) {
     GetInstance().smartLazyPut<S>(
       builder,
@@ -208,6 +209,7 @@ extension SmartLazyPut on GetInterface {
       fenix: fenix,
       permanent: permanent,
       autoRemove: autoRemove,
+      scope: scope,
     );
   }
 

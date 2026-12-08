@@ -97,6 +97,7 @@ class BindingsBuilder<T> extends Bindings {
     String? tag,
     bool? fenix,
     bool autoRemove = true,
+    SmartScope scope = SmartScope.auto,
   }) {
     return BindingsBuilder(
       () => GetInstance().smartLazyPut<T>(
@@ -104,6 +105,7 @@ class BindingsBuilder<T> extends Bindings {
         tag: tag,
         fenix: fenix,
         autoRemove: autoRemove,
+        scope: scope,
       ),
     );
   }

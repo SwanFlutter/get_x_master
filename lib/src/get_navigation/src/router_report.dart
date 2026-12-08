@@ -19,6 +19,13 @@ class RouterReportManager<T> {
 
   static Route? _current;
 
+  /// Whether a route is currently installed.
+  ///
+  /// `false` while `main()` runs and while the `initialBinding` is executed,
+  /// before the first route is pushed. [GetInstance.smartLazyPut] uses it to
+  /// decide whether a registration is app scoped or route scoped.
+  static bool get hasActiveRoute => _current != null;
+
   // ignore: use_setters_to_change_properties
   static void reportCurrentRoute(Route newRoute) {
     _current = newRoute;
@@ -38,6 +45,7 @@ class RouterReportManager<T> {
   static void clearRouteKeys() {
     _routesKey.clear();
     _routesByCreate.clear();
+    _current = null;
   }
 
   static void appendRouteByCreate(GetLifeCycleBase i) {
