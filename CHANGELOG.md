@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+### ✨ New Features
+
+* **Animated theme switching in `GetMaterialApp`**: the new `themeTransition` property animates every theme change, for both `Get.changeThemeMode(...)` and `Get.changeTheme(...)`. The frame that is still on screen (the previous theme) is captured and animated away above the new theme, so routes, controllers and running animations are untouched and the overlay never blocks touches. Available in both `GetMaterialApp` and `GetMaterialApp.router`.
+  * `ThemeTransition` values: `none` (default), `fade`, `circularReveal`, `slideLeft`, `slideRight`, `slideUp`, `slideDown`, `scale`, `blur`, `wipe`.
+  * `ThemeTransitionOrigin` values: `center` (default), `topLeft`, `topRight`, `bottomLeft`, `bottomRight`, each exposing its `Alignment` through `.alignment`.
+  * Optional tuning: `themeTransitionDuration` (default `600 ms`), `themeTransitionCurve` (default `Curves.easeInOutCubic`) and `themeTransitionOrigin` (default `ThemeTransitionOrigin.center`).
+  * The default is `ThemeTransition.none`, so the behaviour of existing apps is unchanged: nothing is wrapped around the app unless a transition is configured.
+* **Runnable example**: `example/lib/theme_transition_example.dart` lets you pick the animation, origin, duration and seed color, and toggle the theme (`flutter run -t lib/theme_transition_example.dart`).
+
 ## 1.1.0
 
 ### 🐛 Bug Fixes

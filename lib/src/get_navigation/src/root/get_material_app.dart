@@ -26,6 +26,22 @@ class GetMaterialApp extends StatelessWidget {
   final ThemeData? theme;
   final ThemeData? darkTheme;
   final ThemeMode themeMode;
+
+  /// The animation played when the theme of the app changes.
+  ///
+  /// Defaults to [ThemeTransition.none], which keeps the plain instant theme
+  /// switching. Works with `Get.changeTheme` and `Get.changeThemeMode`.
+  final ThemeTransition themeTransition;
+
+  /// How long [themeTransition] lasts.
+  final Duration themeTransitionDuration;
+
+  /// The curve of [themeTransition].
+  final Curve themeTransitionCurve;
+
+  /// Where [ThemeTransition.circularReveal] starts growing from.
+  final ThemeTransitionOrigin themeTransitionOrigin;
+
   final CustomTransition? customTransition;
   final Color? color;
   final Map<String, Map<String, String>>? translationsKeys;
@@ -90,6 +106,10 @@ class GetMaterialApp extends StatelessWidget {
     this.theme,
     this.darkTheme,
     this.themeMode = ThemeMode.system,
+    this.themeTransition = ThemeTransition.none,
+    this.themeTransitionDuration = const Duration(milliseconds: 600),
+    this.themeTransitionCurve = Curves.easeInOutCubic,
+    this.themeTransitionOrigin = ThemeTransitionOrigin.center,
     this.locale,
     this.fallbackLocale,
     this.localizationsDelegates,
@@ -147,6 +167,10 @@ class GetMaterialApp extends StatelessWidget {
     this.highContrastTheme,
     this.highContrastDarkTheme,
     this.themeMode = ThemeMode.system,
+    this.themeTransition = ThemeTransition.none,
+    this.themeTransitionDuration = const Duration(milliseconds: 600),
+    this.themeTransitionCurve = Curves.easeInOutCubic,
+    this.themeTransitionOrigin = ThemeTransitionOrigin.center,
     this.locale,
     this.localizationsDelegates,
     this.localeListResolutionCallback,
@@ -242,93 +266,116 @@ class GetMaterialApp extends StatelessWidget {
             transitionDuration ?? Get.defaultTransitionDuration,
       );
     },
-    builder: (_) => routerDelegate != null
-        ? MaterialApp.router(
-            routerDelegate: routerDelegate!,
-            routeInformationParser: routeInformationParser!,
-            backButtonDispatcher: backButtonDispatcher,
-            routeInformationProvider: routeInformationProvider,
-            key: Get.rootController.unikey,
-            builder: defaultBuilder,
-            title: title,
-            onGenerateTitle: onGenerateTitle,
-            color: color,
-            theme: Get.rootController.theme ?? theme ?? ThemeData.fallback(),
-            darkTheme:
-                Get.rootController.darkTheme ??
-                darkTheme ??
-                theme ??
-                ThemeData.fallback(),
-            themeMode: Get.rootController.themeMode ?? themeMode,
-            locale: Get.locale ?? locale,
-            scaffoldMessengerKey:
-                scaffoldMessengerKey ?? Get.rootController.scaffoldMessengerKey,
-            localizationsDelegates: _materialDelegates,
-            localeListResolutionCallback: localeListResolutionCallback,
-            localeResolutionCallback: localeResolutionCallback,
-            supportedLocales: supportedLocales,
-            debugShowMaterialGrid: debugShowMaterialGrid,
-            showPerformanceOverlay: showPerformanceOverlay,
-            checkerboardRasterCacheImages: checkerboardRasterCacheImages,
-            checkerboardOffscreenLayers: checkerboardOffscreenLayers,
-            showSemanticsDebugger: showSemanticsDebugger,
-            debugShowCheckedModeBanner: debugShowCheckedModeBanner,
-            shortcuts: shortcuts,
-            scrollBehavior: scrollBehavior,
-            // useInheritedMediaQuery: useInheritedMediaQuery,
-          )
-        : MaterialApp(
-            key: Get.rootController.unikey,
-            navigatorKey: (navigatorKey == null
-                ? Get.key
-                : Get.addKey(navigatorKey!)),
-            scaffoldMessengerKey:
-                scaffoldMessengerKey ?? Get.rootController.scaffoldMessengerKey,
-            home: home,
-            routes: routes ?? const <String, WidgetBuilder>{},
-            initialRoute: initialRoute,
-            onGenerateRoute: (getPages != null ? generator : onGenerateRoute),
-            onGenerateInitialRoutes: (getPages == null || home != null)
-                ? onGenerateInitialRoutes
-                : initialRoutesGenerate,
-            onUnknownRoute: onUnknownRoute,
-            navigatorObservers:
-                (navigatorObservers == null
-                      ? <NavigatorObserver>[
-                          GetObserver(routingCallback, Get.routing),
-                        ]
-                      : <NavigatorObserver>[
-                          GetObserver(routingCallback, Get.routing),
-                        ]
-                  ..addAll(navigatorObservers!)),
-            builder: defaultBuilder,
-            title: title,
-            onGenerateTitle: onGenerateTitle,
-            color: color,
-            theme: Get.rootController.theme ?? theme ?? ThemeData.fallback(),
-            darkTheme:
-                Get.rootController.darkTheme ??
-                darkTheme ??
-                theme ??
-                ThemeData.fallback(),
-            themeMode: Get.rootController.themeMode ?? themeMode,
-            locale: Get.locale ?? locale,
-            localizationsDelegates: _materialDelegates,
-            localeListResolutionCallback: localeListResolutionCallback,
-            localeResolutionCallback: localeResolutionCallback,
-            supportedLocales: supportedLocales,
-            debugShowMaterialGrid: debugShowMaterialGrid,
-            showPerformanceOverlay: showPerformanceOverlay,
-            checkerboardRasterCacheImages: checkerboardRasterCacheImages,
-            checkerboardOffscreenLayers: checkerboardOffscreenLayers,
-            showSemanticsDebugger: showSemanticsDebugger,
-            debugShowCheckedModeBanner: debugShowCheckedModeBanner,
-            shortcuts: shortcuts,
-            scrollBehavior: scrollBehavior,
-            // useInheritedMediaQuery: useInheritedMediaQuery,
-            //   actions: actions,
-          ),
+    builder: (_) => _withThemeTransition(
+      routerDelegate != null
+          ? MaterialApp.router(
+              routerDelegate: routerDelegate!,
+              routeInformationParser: routeInformationParser!,
+              backButtonDispatcher: backButtonDispatcher,
+              routeInformationProvider: routeInformationProvider,
+              key: Get.rootController.unikey,
+              builder: defaultBuilder,
+              title: title,
+              onGenerateTitle: onGenerateTitle,
+              color: color,
+              theme: Get.rootController.theme ?? theme ?? ThemeData.fallback(),
+              darkTheme:
+                  Get.rootController.darkTheme ??
+                  darkTheme ??
+                  theme ??
+                  ThemeData.fallback(),
+              themeMode: Get.rootController.themeMode ?? themeMode,
+              locale: Get.locale ?? locale,
+              scaffoldMessengerKey:
+                  scaffoldMessengerKey ??
+                  Get.rootController.scaffoldMessengerKey,
+              localizationsDelegates: _materialDelegates,
+              localeListResolutionCallback: localeListResolutionCallback,
+              localeResolutionCallback: localeResolutionCallback,
+              supportedLocales: supportedLocales,
+              debugShowMaterialGrid: debugShowMaterialGrid,
+              showPerformanceOverlay: showPerformanceOverlay,
+              checkerboardRasterCacheImages: checkerboardRasterCacheImages,
+              checkerboardOffscreenLayers: checkerboardOffscreenLayers,
+              showSemanticsDebugger: showSemanticsDebugger,
+              debugShowCheckedModeBanner: debugShowCheckedModeBanner,
+              shortcuts: shortcuts,
+              scrollBehavior: scrollBehavior,
+              // useInheritedMediaQuery: useInheritedMediaQuery,
+            )
+          : MaterialApp(
+              key: Get.rootController.unikey,
+              navigatorKey: (navigatorKey == null
+                  ? Get.key
+                  : Get.addKey(navigatorKey!)),
+              scaffoldMessengerKey:
+                  scaffoldMessengerKey ??
+                  Get.rootController.scaffoldMessengerKey,
+              home: home,
+              routes: routes ?? const <String, WidgetBuilder>{},
+              initialRoute: initialRoute,
+              onGenerateRoute: (getPages != null ? generator : onGenerateRoute),
+              onGenerateInitialRoutes: (getPages == null || home != null)
+                  ? onGenerateInitialRoutes
+                  : initialRoutesGenerate,
+              onUnknownRoute: onUnknownRoute,
+              navigatorObservers:
+                  (navigatorObservers == null
+                        ? <NavigatorObserver>[
+                            GetObserver(routingCallback, Get.routing),
+                          ]
+                        : <NavigatorObserver>[
+                            GetObserver(routingCallback, Get.routing),
+                          ]
+                    ..addAll(navigatorObservers!)),
+              builder: defaultBuilder,
+              title: title,
+              onGenerateTitle: onGenerateTitle,
+              color: color,
+              theme: Get.rootController.theme ?? theme ?? ThemeData.fallback(),
+              darkTheme:
+                  Get.rootController.darkTheme ??
+                  darkTheme ??
+                  theme ??
+                  ThemeData.fallback(),
+              themeMode: Get.rootController.themeMode ?? themeMode,
+              locale: Get.locale ?? locale,
+              localizationsDelegates: _materialDelegates,
+              localeListResolutionCallback: localeListResolutionCallback,
+              localeResolutionCallback: localeResolutionCallback,
+              supportedLocales: supportedLocales,
+              debugShowMaterialGrid: debugShowMaterialGrid,
+              showPerformanceOverlay: showPerformanceOverlay,
+              checkerboardRasterCacheImages: checkerboardRasterCacheImages,
+              checkerboardOffscreenLayers: checkerboardOffscreenLayers,
+              showSemanticsDebugger: showSemanticsDebugger,
+              debugShowCheckedModeBanner: debugShowCheckedModeBanner,
+              shortcuts: shortcuts,
+              scrollBehavior: scrollBehavior,
+              // useInheritedMediaQuery: useInheritedMediaQuery,
+              //   actions: actions,
+            ),
+    ),
   );
+
+  /// Plays [themeTransition] over the whole app whenever the theme changes.
+  ///
+  /// Returns [app] untouched when no transition is configured, so the default
+  /// behaviour of [GetMaterialApp] stays exactly the same.
+  Widget _withThemeTransition(Widget app) {
+    if (themeTransition == ThemeTransition.none) return app;
+
+    return GetThemeTransition(
+      theme: Get.rootController.theme ?? theme,
+      darkTheme: Get.rootController.darkTheme ?? darkTheme,
+      themeMode: Get.rootController.themeMode ?? themeMode,
+      transition: themeTransition,
+      duration: themeTransitionDuration,
+      curve: themeTransitionCurve,
+      origin: themeTransitionOrigin,
+      child: app,
+    );
+  }
 
   Iterable<LocalizationsDelegate<dynamic>> get _materialDelegates => [
     ...?localizationsDelegates,

@@ -49,6 +49,7 @@ GetX Master is a completely separate implementation that provides similar functi
 - [🚀 Key Features](#-key-features)
 - [📦 Installation](#-installation)
 - [🎯 Quick Start](#-quick-start)
+  - [Animated theme switching](#animated-theme-switching)
 - [Troubleshooting](#troubleshooting)
 - [🏗️ Core Components](#️-core-components)
   - [State Management](#state-management)
@@ -172,6 +173,7 @@ GetX Master is a comprehensive Flutter framework that provides everything you ne
 - ✅ **Multiple Animation Types** - Fade, slide, scale, rotate, and more
 - ✅ **Custom Curves** - Support for custom animation curves
 - ✅ **Chained Animations** - Create complex animation sequences
+- ✅ **Animated Theme Switching** - Built-in theme transition animations ⭐ NEW
 - ✅ **Performance Optimized** - Efficient animation handling
 
 ### 🛠️ Utilities & Extensions
@@ -190,13 +192,13 @@ GetX Master is a comprehensive Flutter framework that provides everything you ne
 
 ## 📦 Installation
 
-`1.1.0` requires Flutter 3.50 or newer and Dart 3.14 or newer.
-If you're upgrading from `1.0.0`, update the constraint in
+`1.2.0` requires Flutter 3.50 or newer and Dart 3.14 or newer.
+If you're upgrading from `1.1.0` or `1.0.0`, update the constraint in
 `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  get_x_master: ^1.1.0
+  get_x_master: ^1.2.0
 ```
 
 Then run:
@@ -216,7 +218,7 @@ The `1.x` line uses the standalone `material_ui` and `cupertino_ui` packages. Th
 
 | Your project | `pubspec.yaml` |
 |---|---|
-| Flutter 3.50 or newer with Dart `^3.14.0` and the standalone UI packages | `get_x_master: ^1.1.0` |
+| Flutter 3.50 or newer with Dart `^3.14.0` and the standalone UI packages | `get_x_master: ^1.2.0` |
 | Older SDK or still using Flutter's built-in Material or Cupertino libraries | `get_x_master: '>=0.0.36 <1.0.0'` |
 
 For an existing app with many legacy design imports, Flutter can migrate them
@@ -275,6 +277,52 @@ class HomePage extends ReactiveGetView<CounterController> {
     );
   }
 }
+```
+
+### 🎨 Animated theme switching
+
+`GetMaterialApp` can animate every theme change. It is off by default, so
+existing apps keep the plain instant switch.
+
+```dart
+GetMaterialApp(
+  theme: lightTheme,
+  darkTheme: darkTheme,
+  themeMode: ThemeMode.system,
+  themeTransition: ThemeTransition.circularReveal,
+  themeTransitionDuration: const Duration(milliseconds: 700),
+  themeTransitionCurve: Curves.easeInOutCubic,
+  themeTransitionOrigin: ThemeTransitionOrigin.topRight,
+  home: const HomePage(),
+);
+```
+
+The animation plays for both `Get.changeThemeMode(...)` and
+`Get.changeTheme(...)`.
+
+| Property | Default | Description |
+|---|---|---|
+| `themeTransition` | `ThemeTransition.none` | Animation played on theme change |
+| `themeTransitionDuration` | `Duration(milliseconds: 600)` | Length of the animation |
+| `themeTransitionCurve` | `Curves.easeInOutCubic` | Curve of the animation |
+| `themeTransitionOrigin` | `ThemeTransitionOrigin.center` | Where `circularReveal` starts |
+
+`ThemeTransition` values: `none` (default, plain switch), `fade`,
+`circularReveal`, `slideLeft`, `slideRight`, `slideUp`, `slideDown`, `scale`,
+`blur`, `wipe`.
+
+`ThemeTransitionOrigin` values: `center`, `topLeft`, `topRight`, `bottomLeft`,
+`bottomRight`. Each one exposes its `Alignment` through `.alignment`.
+
+The frame that is still on screen is captured and animated away above the new
+theme, so routes, controllers and running animations are not affected, and the
+overlay never blocks touches.
+
+Runnable example:
+
+```bash
+cd example
+flutter run -t lib/theme_transition_example.dart
 ```
 
 ### 🚀 Quick Start with Cupertino
