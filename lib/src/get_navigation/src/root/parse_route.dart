@@ -1,3 +1,4 @@
+import '../../../get_core/get_core.dart';
 import '../../get_navigation.dart';
 
 /// The `RouteDecoder` class is used for decoding and managing routes.
@@ -42,7 +43,7 @@ class RouteDecoder {
   /// ```dart
   /// decoder.replaceParameters({'id': '456'});
   /// ```
-  void replaceParameters(Object? arguments) {
+  void replaceParameters(Map<String, String>? parameters) {
     final route = this.route;
     if (route != null) {
       final index = treeBranch.indexOf(route);
@@ -66,7 +67,11 @@ class RouteDecoder {
 /// ]);
 /// ```
 class ParseRouteTree {
-  ParseRouteTree({required this.routes});
+  ParseRouteTree({required this.routes}) {
+    for (final route in routes) {
+      TypedRouteRegistry.register(route);
+    }
+  }
 
   /// List of all defined routes.
   final List<GetPage> routes;
@@ -108,7 +113,11 @@ class ParseRouteTree {
 
     if (treeBranch.isNotEmpty) {
       final lastRoute = treeBranch.last;
-      final parsedParams = _parseParams(name, lastRoute.value.path);
+      // Parse against the path that actually matched. The full request can be
+      // longer than the matched branch (`/city/rome/extra` against
+      // `/city/:name`) and the route regex is anchored, so parsing the request
+      // used to produce a null match and crash on `paramsMatch!`.
+      final parsedParams = _parseParams(lastRoute.key, lastRoute.value.path);
       if (parsedParams.isNotEmpty) {
         params.addAll(parsedParams);
       }
@@ -152,11 +161,30 @@ class ParseRouteTree {
   /// ));
   /// ```
   void addRoute(GetPage route) {
+    _warnOnDuplicateName(route);
+    TypedRouteRegistry.register(route);
     routes.add(route);
     // Add child pages.
     for (var page in _flattenPage(route)) {
       addRoute(page);
     }
+  }
+
+  /// Reports a route name that is already taken by a different page.
+  ///
+  /// [_findRoute] resolves with `firstWhereOrNull`, so a duplicated name used
+  /// to make the second page silently unreachable.
+  void _warnOnDuplicateName(GetPage route) {
+    final existing = routes.firstWhereOrNull(
+      (element) => element.name == route.name,
+    );
+    if (existing == null || identical(existing, route)) return;
+
+    Get.log(
+      '[GetX] Duplicated route name "${route.name}". '
+      'The first registration wins and this one is unreachable.'
+      '${route.pageType != null ? ' Rejected page: ${route.pageType}.' : ''}',
+    );
   }
 
   /// Flattens the hierarchical structure of pages into a flat list.
@@ -214,11 +242,17 @@ class ParseRouteTree {
         params.addAll(uri.queryParameters);
       }
     }
-    var paramsMatch = routePath.regex.firstMatch(path);
+    final paramsMatch = routePath.regex.firstMatch(path);
+    if (paramsMatch == null) return params;
 
     for (var i = 0; i < routePath.keys.length; i++) {
-      var param = Uri.decodeQueryComponent(paramsMatch![i + 1]!);
-      params[routePath.keys[i]!] = param;
+      final key = routePath.keys[i];
+      if (key == null) continue;
+      if (i + 1 > paramsMatch.groupCount) continue;
+      final value = paramsMatch.group(i + 1);
+      // Optional parameters (`:id?`) legitimately have no value.
+      if (value == null) continue;
+      params[key] = Uri.decodeQueryComponent(value);
     }
     return params;
   }

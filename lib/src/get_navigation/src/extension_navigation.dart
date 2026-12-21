@@ -2,6 +2,7 @@
 
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
@@ -932,29 +933,33 @@ you can only use widgets and widget functions here''';
   /// By default, GetX will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
   ///
-  /// Note: Always put a slash on the route ('/page1'), to avoid unnexpected errors
+  /// Pass the **widget class** of the page (recommended) or a route name.
   ///
   /// Example:
   /// ```dart
-  /// Get.toNamed('/details', arguments: {'id': 1});
+  /// // Recommended: the widget class. A typo is a compile error, and renaming
+  /// // the class updates every call site automatically.
+  /// Get.toNamed(ForgotPasswordPage, arguments: controller.selectedRole.value);
+  ///
+  /// // Deprecated: a string. A typo only fails at runtime.
+  /// Get.toNamed('/forgot-password', arguments: controller.selectedRole.value);
   /// ```
   Future<T?>? toNamed<T>(
-    String page, {
+    Object page, {
     dynamic arguments,
     int? id,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
   }) {
-    if (preventDuplicates && page == currentRoute) {
+    final routeName = _resolveRouteName(page, 'toNamed');
+    if (preventDuplicates && routeName == currentRoute) {
       return null;
     }
 
-    if (parameters != null) {
-      final uri = Uri(path: page, queryParameters: parameters);
-      page = uri.toString();
-    }
-
-    return global(id).currentState?.pushNamed<T>(page, arguments: arguments);
+    return global(id).currentState?.pushNamed<T>(
+      _withParameters(routeName, parameters),
+      arguments: arguments,
+    );
   }
 
   /// **Navigation.pushReplacementNamed()** shortcut.<br><br>
@@ -972,29 +977,32 @@ you can only use widgets and widget functions here''';
   /// By default, GetX will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
   ///
-  /// Note: Always put a slash on the route ('/page1'), to avoid unnexpected errors
+  /// Pass the **widget class** of the page (recommended) or a route name.
   ///
   /// Example:
   /// ```dart
+  /// // Recommended
+  /// Get.offNamed(HomePage);
+  ///
+  /// // Deprecated
   /// Get.offNamed('/home');
   /// ```
   Future<T?>? offNamed<T>(
-    String page, {
+    Object page, {
     dynamic arguments,
     int? id,
     bool preventDuplicates = true,
     Map<String, String>? parameters,
   }) {
-    if (preventDuplicates && page == currentRoute) {
+    final routeName = _resolveRouteName(page, 'offNamed');
+    if (preventDuplicates && routeName == currentRoute) {
       return null;
     }
 
-    if (parameters != null) {
-      final uri = Uri(path: page, queryParameters: parameters);
-      page = uri.toString();
-    }
-    return global(id).currentState
-        ?.pushReplacementNamed(page, arguments: arguments);
+    return global(id).currentState?.pushReplacementNamed(
+      _withParameters(routeName, parameters),
+      arguments: arguments,
+    );
   }
 
   /// **Navigation.popUntil()** shortcut.<br><br>
@@ -1067,26 +1075,30 @@ you can only use widgets and widget functions here''';
   /// `Get.offNamedUntil((route) => !Get.isDialogOpen())`,
   /// to make sure the dialog is closed
   ///
-  /// Note: Always put a slash on the route name ('/page1'), to avoid unexpected errors
+  /// Pass the **widget class** of the page (recommended) or a route name.
   ///
   /// Example:
   /// ```dart
+  /// // Recommended
+  /// Get.offNamedUntil(LoginPage, ModalRoute.withName('/home'));
+  ///
+  /// // Deprecated
   /// Get.offNamedUntil('/login', ModalRoute.withName('/home'));
   /// ```
   Future<T?>? offNamedUntil<T>(
-    String page,
+    Object page,
     RoutePredicate predicate, {
     int? id,
     dynamic arguments,
     Map<String, String>? parameters,
   }) {
-    if (parameters != null) {
-      final uri = Uri(path: page, queryParameters: parameters);
-      page = uri.toString();
-    }
+    final routeName = _resolveRouteName(page, 'offNamedUntil');
 
-    return global(id).currentState
-        ?.pushNamedAndRemoveUntil<T>(page, predicate, arguments: arguments);
+    return global(id).currentState?.pushNamedAndRemoveUntil<T>(
+      _withParameters(routeName, parameters),
+      predicate,
+      arguments: arguments,
+    );
   }
 
   /// **Navigation.popAndPushNamed()** shortcut.<br><br>
@@ -1101,23 +1113,30 @@ you can only use widgets and widget functions here''';
   /// `offAndToNamed()` goes to the next page, and removes the previous one.
   /// The route transition animation is different.
   ///
+  /// Pass the **widget class** of the page (recommended) or a route name.
+  ///
   /// Example:
   /// ```dart
+  /// // Recommended
+  /// Get.offAndToNamed(ProfilePage);
+  ///
+  /// // Deprecated
   /// Get.offAndToNamed('/profile');
   /// ```
   Future<T?>? offAndToNamed<T>(
-    String page, {
+    Object page, {
     dynamic arguments,
     int? id,
     dynamic result,
     Map<String, String>? parameters,
   }) {
-    if (parameters != null) {
-      final uri = Uri(path: page, queryParameters: parameters);
-      page = uri.toString();
-    }
-    return global(id).currentState
-        ?.popAndPushNamed(page, arguments: arguments, result: result);
+    final routeName = _resolveRouteName(page, 'offAndToNamed');
+
+    return global(id).currentState?.popAndPushNamed(
+      _withParameters(routeName, parameters),
+      arguments: arguments,
+      result: result,
+    );
   }
 
   /// **Navigation.removeRoute()** shortcut.<br><br>
@@ -1154,28 +1173,85 @@ you can only use widgets and widget functions here''';
   /// [id] is for when you are using nested navigation,
   /// as explained in documentation
   ///
-  /// Note: Always put a slash on the route ('/page1'), to avoid unexpected errors
+  /// Pass the **widget class** of the page (recommended) or a route name.
   ///
   /// Example:
   /// ```dart
+  /// // Recommended
+  /// Get.offAllNamed(HomePage);
+  ///
+  /// // Deprecated
   /// Get.offAllNamed('/home');
   /// ```
   Future<T?>? offAllNamed<T>(
-    String newRouteName, {
+    Object newRouteName, {
     RoutePredicate? predicate,
     dynamic arguments,
     int? id,
     Map<String, String>? parameters,
   }) {
-    if (parameters != null) {
-      final uri = Uri(path: newRouteName, queryParameters: parameters);
-      newRouteName = uri.toString();
-    }
+    final routeName = _resolveRouteName(newRouteName, 'offAllNamed');
 
     return global(id).currentState?.pushNamedAndRemoveUntil<T>(
-      newRouteName,
+      _withParameters(routeName, parameters),
       predicate ?? (_) => false,
       arguments: arguments,
+    );
+  }
+
+  /// Turns the `page` argument of the named navigation methods into a route
+  /// name.
+  ///
+  /// Accepts a widget [Type] registered with `GetPage.typed(...)` — the
+  /// recommended, compile-safe form — or a `String` route name, which is
+  /// deprecated because a typo only fails at runtime.
+  String _resolveRouteName(Object page, String method) {
+    if (page is Type) {
+      return TypedRouteRegistry.resolve(page).name;
+    }
+    if (page is String) {
+      _warnDeprecatedStringRoute(method, page);
+      return page;
+    }
+    throw ArgumentError(
+      '[GetX] $method() expects a widget class registered with '
+      'GetPage.typed(...) or a route name, but got ${page.runtimeType}. '
+      'Example: Get.$method(ForgotPasswordPage);',
+    );
+  }
+
+  /// Fills the `:param` placeholders of [routeName] with [parameters] and
+  /// appends whatever is left as a query string.
+  String _withParameters(String routeName, Map<String, String>? parameters) {
+    if (parameters == null || parameters.isEmpty) return routeName;
+
+    final remaining = Map<String, String>.from(parameters);
+    final filled = routeName.replaceAllMapped(
+      RegExp(r'(\.)?:(\w+)(\?)?'),
+      (match) {
+        final value = remaining.remove(match[2]);
+        if (value == null) {
+          // Keep a required placeholder untouched, drop an optional one.
+          return match[3] != null ? '' : match[0]!;
+        }
+        return match[1] != null ? '.$value' : value;
+      },
+    );
+
+    if (remaining.isEmpty) return filled;
+    return Uri(path: filled, queryParameters: remaining).toString();
+  }
+
+  /// Warns once per route about the deprecated string form.
+  void _warnDeprecatedStringRoute(String method, String route) {
+    if (!kDebugMode) return;
+    if (!_warnedStringRoutes.add('$method $route')) return;
+
+    Get.log(
+      '[GetX] Get.$method("$route") uses a string route name, which is '
+      'deprecated: a typo only fails at runtime. Register the page with '
+      'GetPage.typed(() => const YourPage()) and call '
+      'Get.$method(YourPage) instead.',
     );
   }
 
@@ -1785,6 +1861,10 @@ you can only use widgets and widget functions here''';
   }
 
   static GetMaterialController _getxController = GetMaterialController();
+
+  /// Routes already reported by [_warnDeprecatedStringRoute], so the
+  /// deprecation notice is printed once per route instead of on every call.
+  static final Set<String> _warnedStringRoutes = <String>{};
 }
 
 extension NavTwoExt on GetInterface {
@@ -1798,6 +1878,7 @@ extension NavTwoExt on GetInterface {
 
   void clearRouteTree() {
     _routeTree.routes.clear();
+    TypedRouteRegistry.clear();
   }
 
   static final _routeTree = ParseRouteTree(routes: []);

@@ -421,10 +421,48 @@ GetX Master offers multiple state management solutions:
 Navigate anywhere in your app without `BuildContext`:
 
 - **`Get.to(NextScreen())`**: Navigate to a new screen.
-- **`Get.toNamed('/details')`**: Navigate using named routes.
+- **`Get.toNamed(DetailsPage)`**: Navigate using the page class (recommended).
+- **`Get.toNamed('/details')`**: Navigate using a route name — deprecated, see below.
 - **`Get.back()`**: Go back to the previous screen.
 - **`Get.off(NextScreen())`**: Go to the next screen and remove the previous one.
 - **`Get.offAll(NextScreen())`**: Go to the next screen and remove all previous screens.
+
+#### Typed routes (compile-safe)
+
+Register a page with `GetPage.typed` and navigate with its **widget class** instead of a
+string. A typo becomes a compile error, renaming the class updates every call site, and
+the whole route table (`binding`, `middlewares`, `transition`, path parameters) keeps
+working.
+
+```dart
+GetMaterialApp(
+  getPages: [
+    GetPage.typed(HomePage.new),            // route name: /home
+    GetPage.typed(ForgotPasswordPage.new),  // route name: /forgot-password
+    GetPage.typed(UserProfilePage.new, path: '/users/:id'), // explicit path
+  ],
+);
+
+// Instead of Get.toNamed('/forgot-password') — one typo, one runtime crash.
+Get.toNamed(ForgotPasswordPage, arguments: controller.selectedRole.value);
+Get.offNamed(HomePage);
+Get.offAllNamed(HomePage);
+Get.offNamedUntil(LoginPage, ModalRoute.withName('/home'));
+Get.offAndToNamed(ProfilePage);
+
+// Path placeholders are filled from `parameters`:
+Get.toNamed(UserProfilePage, parameters: {'id': '42'}); // -> /users/42
+```
+
+The method names did not change: `toNamed`, `offNamed`, `offNamedUntil`, `offAndToNamed`
+and `offAllNamed` now accept either a widget class or a route name. The string form still
+works but logs a deprecation notice in debug — use the class form instead.
+
+If a class is not registered, `Get.toNamed(YourPage)` throws a `GetRouteNotFoundException`
+that lists every registered page and suggests the closest match, instead of the old
+`Null check operator used on a null value`.
+
+Run the demo with `flutter run -t lib/typed_routes_example.dart` inside `example/`.
 
 #### Conditional Navigation
 

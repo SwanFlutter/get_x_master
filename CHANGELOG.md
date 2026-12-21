@@ -1,5 +1,79 @@
 # Changelog
 
+## 1.3.0
+
+### ✨ New Features
+
+* **Compile-safe typed routes**: a page can now be registered with its **widget class** as the key, so a misspelled route is a compile error instead of a runtime crash.
+
+  ```dart
+  GetMaterialApp(
+    getPages: [
+      GetPage.typed(HomePage.new),             // route name: /home
+      GetPage.typed(ForgotPasswordPage.new),   // route name: /forgot-password
+      GetPage.typed(UserProfilePage.new, path: '/users/:id'), // explicit path
+    ],
+  );
+
+  Get.toNamed(ForgotPasswordPage, arguments: controller.selectedRole.value);
+  ```
+
+  * `GetPage.typed` derives the route name from the class name (`ForgotPasswordPage` → `/forgot-password`, `HTTPErrorScreen` → `/http-error`, dropping the `Page` / `Screen` / `View` / `Widget` suffix). Pass `path:` when you need an exact URL, for example for deep links.
+  * The page builder is still lazy — the route table (`binding`, `bindings`, `middlewares`, `transition`, `customTransition`, `children`, path parameters, `unknownRoute`) is used exactly as before.
+  * `parameters:` now also fills the `:param` placeholders of the route path, so `Get.toNamed(UserProfilePage, parameters: {'id': '42'})` navigates to `/users/42`. Anything left over is still appended as a query string.
+  * A class can only own one route: registering the same class twice with two different paths throws `GetRouteConflictException` instead of silently letting the first registration win.
+
+* **The named navigation methods accept a widget class.** The method names did not change — `toNamed`, `offNamed`, `offNamedUntil`, `offAndToNamed` and `offAllNamed` — only the first argument widened from `String` to `Object`, so a class or a route name are both accepted.
+
+* **Readable errors instead of `Null check operator used on a null value`.** When a route (by name or by class) cannot be resolved and no `unknownRoute` is configured, `GetRouteNotFoundException` is thrown. It reports what was requested, lists every registered route and suggests the closest match:
+
+  ```
+  [GetX] Route not found: /forgot-passwrod
+  Registered routes (2):
+    - /forgot-password
+    - /home
+  Did you mean: /forgot-password
+  Add a GetPage for it, or pass unknownRoute: to GetMaterialApp.
+  ```
+
+* **Runnable example**: `example/lib/typed_routes_example.dart` (`flutter run -t lib/typed_routes_example.dart`).
+
+### 🔁 Migration
+
+Nothing breaks: the string form keeps working. It only logs a deprecation notice in debug builds, once per route.
+
+| Before (deprecated) | After (recommended) |
+| --- | --- |
+| `GetPage(name: '/forgot-password', page: () => const ForgotPasswordPage())` | `GetPage.typed(ForgotPasswordPage.new)` |
+| `Get.toNamed('/forgot-password', arguments: role)` | `Get.toNamed(ForgotPasswordPage, arguments: role)` |
+| `Get.offNamed('/home')` | `Get.offNamed(HomePage)` |
+| `Get.offAllNamed('/home')` | `Get.offAllNamed(HomePage)` |
+| `Get.offNamedUntil('/login', predicate)` | `Get.offNamedUntil(LoginPage, predicate)` |
+| `Get.offAndToNamed('/profile')` | `Get.offAndToNamed(ProfilePage)` |
+
+Keep a string only where it is genuinely dynamic: deep links, `initialRoute`, and routes computed at runtime.
+
+**Why this is better**
+
+* A typo in `'/forgot-passwrod'` compiles fine and only fails at runtime, on a real device, with a useless message. A typo in `ForgotPasswordPage` does not compile.
+* Renaming a page class used to leave every `Get.toNamed('/old-name')` call broken and silent. Now the analyzer lists every call site.
+* "Find usages", "rename refactor" and autocomplete work on routes, because they are real symbols.
+* The route table is still the single source of truth, so middlewares, bindings, transitions and path parameters are untouched.
+
+### 🐛 Bug Fixes
+
+* **Unknown routes no longer crash with a null-check error** (`route_middleware.dart`). `PageRedirect` threw `Null check operator used on a null value` when a route was not found and no `unknownRoute` was set; it now throws `GetRouteNotFoundException` with the full report above.
+* **Middleware redirect loops are stopped** (`route_middleware.dart`). `while (needRecheck()) {}` spun forever when a middleware redirected to a route that redirected back. Redirects are now capped at 10 and then throw a `StateError` naming the starting route.
+* **Routes pushed without a name no longer crash** (`route_middleware.dart`). `settings!.name!` threw when a route had no name; such a route is now treated as unknown.
+* **Path parameter parsing no longer crashes** (`parse_route.dart`). `_parseParams` was called with the full requested path instead of the path that actually matched, so a request longer than the matched branch (`/city/rome/extra` against `/city/:name`) produced a null match and crashed on `paramsMatch![i + 1]!`. Parameters are now parsed from the matched path, and an optional parameter without a value is skipped instead of crashing.
+* **`RouteDecoder.replaceParameters` actually replaces the parameters** (`parse_route.dart`). It ignored its argument and re-applied the current values, making it a no-op. Its signature is now `replaceParameters(Map<String, String>? parameters)`.
+* **Duplicated route names are no longer silent** (`parse_route.dart`). `firstWhereOrNull` made the second registration unreachable with no warning; a duplicated name now logs a warning naming the rejected page.
+* **Page arguments are no longer frozen at registration time** (`get_route.dart`). `GetPage` passed `Get.arguments` to `super`, capturing whatever arguments happened to be current while the page object was built, once, at app start. It now passes its own `arguments`.
+
+### 🧪 Tests
+
+* `test/navigation/typed_routes_test.dart` covers the name derivation, typed navigation, path placeholder filling, the deprecated string form, the conflict and not-found errors, and every bug fix listed above.
+
 ## 1.2.0
 
 ### ✨ New Features

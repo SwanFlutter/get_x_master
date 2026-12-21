@@ -183,6 +183,9 @@ class PageRedirect {
   RouteSettings? settings;
   bool isUnknown;
 
+  /// Maximum number of consecutive middleware redirects before giving up.
+  static const int maxRedirects = 10;
+
   PageRedirect({
     this.route,
     this.unknownRoute,
@@ -192,13 +195,13 @@ class PageRedirect {
 
   // redirect all pages that needes redirecting
   GetPageRoute<T> page<T>() {
-    while (needRecheck()) {}
-    final r = (isUnknown ? unknownRoute : route)!;
+    _runRedirects();
+    final r = isUnknown ? (unknownRoute ?? _throwNotFound()) : route!;
     return GetPageRoute<T>(
       page: r.page,
       parameter: r.parameters,
       settings: isUnknown
-          ? RouteSettings(name: r.name, arguments: settings!.arguments)
+          ? RouteSettings(name: r.name, arguments: settings?.arguments)
           : settings,
       curve: r.curve,
       opaque: r.opaque,
@@ -217,8 +220,8 @@ class PageRedirect {
 
   // redirect all pages that needes redirecting
   GetPageRoute<T> getPageToRoute<T>(GetPage rou, GetPage? unk) {
-    while (needRecheck()) {}
-    final r = (isUnknown ? unk : rou)!;
+    _runRedirects();
+    final r = isUnknown ? (unk ?? _throwNotFound()) : rou;
 
     return GetPageRoute<T>(
       page: r.page,
@@ -243,12 +246,52 @@ class PageRedirect {
     );
   }
 
+  /// Resolves middleware redirects, with a hard cap.
+  ///
+  /// `while (needRecheck()) {}` used to spin forever when a middleware
+  /// redirected to a route that redirected back to it.
+  void _runRedirects() {
+    var redirects = 0;
+    while (needRecheck()) {
+      redirects++;
+      if (redirects > maxRedirects) {
+        throw StateError(
+          '[GetX] Middleware redirect loop detected: more than $maxRedirects '
+          'consecutive redirects starting from "${settings?.name}". '
+          'Check the redirect() of your GetMiddleware implementations.',
+        );
+      }
+    }
+  }
+
+  /// Builds the report for a route that does not exist and has no
+  /// `unknownRoute` fallback.
+  Never _throwNotFound() {
+    final registered = Get.routeTree.routes.map((e) => e.name).toList()
+      ..sort();
+    throw GetRouteNotFoundException(
+      requested: settings?.name ?? '<unnamed route>',
+      registered: registered,
+      suggestion: TypedRouteRegistry.closest(
+        settings?.name ?? '',
+        registered,
+      ),
+      hint: 'Add a GetPage for it, or pass unknownRoute: to GetMaterialApp.',
+    );
+  }
+
   /// check if redirect is needed
   bool needRecheck() {
     if (settings == null && route != null) {
       settings = route;
     }
-    final match = Get.routeTree.matchRoute(settings!.name!);
+    final name = settings?.name;
+    if (name == null) {
+      // A route pushed without a name cannot be matched against the tree.
+      isUnknown = true;
+      return false;
+    }
+    final match = Get.routeTree.matchRoute(name);
     Get.parameters = match.parameters;
 
     // No Match found
@@ -265,7 +308,7 @@ class PageRedirect {
     if (match.route!.middlewares == null || match.route!.middlewares!.isEmpty) {
       return false;
     }
-    final newSettings = runner.runRedirect(settings!.name);
+    final newSettings = runner.runRedirect(name);
     if (newSettings == null) {
       return false;
     }
