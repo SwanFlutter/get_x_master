@@ -48,8 +48,7 @@ class DuplicatedPage extends StatelessWidget {
 
 class LoopingMiddleware extends GetMiddleware {
   @override
-  RouteSettings? redirect(String? route) =>
-      const RouteSettings(name: '/loop');
+  RouteSettings? redirect(String? route) => const RouteSettings(name: '/loop');
 }
 
 void main() {
@@ -66,7 +65,10 @@ void main() {
         TypedRouteRegistry.routeNameFromClassName('LoginScreen'),
         '/login',
       );
-      expect(TypedRouteRegistry.routeNameFromClassName('ProfileView'), '/profile');
+      expect(
+        TypedRouteRegistry.routeNameFromClassName('ProfileView'),
+        '/profile',
+      );
       expect(
         TypedRouteRegistry.routeNameFromClassName('HTTPErrorScreen'),
         '/http-error',
@@ -141,9 +143,7 @@ void main() {
       expect(find.text('forgot'), findsOneWidget);
     });
 
-    testWidgets('path placeholders are filled from parameters', (
-      tester,
-    ) async {
+    testWidgets('path placeholders are filled from parameters', (tester) async {
       await tester.pumpWidget(
         GetMaterialApp(
           initialRoute: '/home',
@@ -188,9 +188,7 @@ void main() {
       tree.addRoute(GetPage.typed(DuplicatedPage.new, path: '/a'));
 
       expect(
-        () => tree.addRoute(
-          GetPage.typed(DuplicatedPage.new, path: '/b'),
-        ),
+        () => tree.addRoute(GetPage.typed(DuplicatedPage.new, path: '/b')),
         throwsA(isA<GetRouteConflictException>()),
       );
     });
@@ -200,7 +198,10 @@ void main() {
     test('an unknown string route reports the registered routes', () {
       Get.addPages([
         GetPage(name: '/home', page: () => const HomePage()),
-        GetPage(name: '/forgot-password', page: () => const ForgotPasswordPage()),
+        GetPage(
+          name: '/forgot-password',
+          page: () => const ForgotPasswordPage(),
+        ),
       ]);
 
       expect(

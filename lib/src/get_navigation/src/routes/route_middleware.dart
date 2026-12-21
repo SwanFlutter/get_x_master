@@ -267,15 +267,11 @@ class PageRedirect {
   /// Builds the report for a route that does not exist and has no
   /// `unknownRoute` fallback.
   Never _throwNotFound() {
-    final registered = Get.routeTree.routes.map((e) => e.name).toList()
-      ..sort();
+    final registered = Get.routeTree.routes.map((e) => e.name).toList()..sort();
     throw GetRouteNotFoundException(
       requested: settings?.name ?? '<unnamed route>',
       registered: registered,
-      suggestion: TypedRouteRegistry.closest(
-        settings?.name ?? '',
-        registered,
-      ),
+      suggestion: TypedRouteRegistry.closest(settings?.name ?? '', registered),
       hint: 'Add a GetPage for it, or pass unknownRoute: to GetMaterialApp.',
     );
   }

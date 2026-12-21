@@ -17,6 +17,12 @@ Bindings, and the lifecycle management capabilities around them.
 
 GetX provides a sophisticated binding system that allows you to manage dependencies efficiently across your application's routes and widgets. The binding system works seamlessly with GetX's navigation and state management features.
 
+> ⭐ **NEW in `1.3.0`** — routes are registered with `GetPage.typed(PageClass.new)` and
+> navigated with the page class (`Get.toNamed(PageClass)`), so a misspelled route is a
+> compile error. Bindings are unchanged: `binding:` / `bindings:` work exactly as before.
+> The examples below use the typed form; see
+> [`lib/src/get_navigation/README.md`](../get_navigation/README.md) for the full guide.
+
 ## Bindings
 
 ### What are Bindings?
@@ -41,20 +47,19 @@ class HomeBinding extends Bindings {
 
 ```dart
 GetMaterialApp(
-  initialRoute: '/',
+  initialRoute: '/home',
   getPages: [
-    GetPage(
-      name: '/',
-      page: () => HomeView(),
-      binding: HomeBinding(),
-    ),
-    GetPage(
-      name: '/profile',
-      page: () => ProfileView(),
-      binding: ProfileBinding(),
-    ),
+    GetPage.typed(HomeView.new, binding: HomeBinding()),
+    GetPage.typed(ProfileView.new, binding: ProfileBinding()),
   ],
 )
+```
+
+`GetPage.typed(HomeView.new)` derives the route name from the class name (`HomeView` →
+`/home`). Pass `path:` when the URL must be exact:
+
+```dart
+GetPage.typed(HomeView.new, path: '/', binding: HomeBinding()),
 ```
 
 ## BindingsBuilder
@@ -66,9 +71,8 @@ GetMaterialApp(
 ### Basic BindingsBuilder Usage
 
 ```dart
-GetPage(
-  name: '/dashboard',
-  page: () => DashboardView(),
+GetPage.typed(
+  DashboardView.new,
   binding: BindingsBuilder(() {
     Get.lazyPut(() => DashboardController());
     Get.lazyPut(() => NotificationService());
@@ -83,9 +87,8 @@ GetPage(
 For immediate dependency injection:
 
 ```dart
-GetPage(
-  name: '/settings',
-  page: () => SettingsView(),
+GetPage.typed(
+  SettingsView.new,
   binding: BindingsBuilder.put(() => SettingsController()),
 )
 ```
@@ -95,9 +98,8 @@ GetPage(
 For lazy dependency injection with enhanced memory management:
 
 ```dart
-GetPage(
-  name: '/products',
-  page: () => ProductsView(),
+GetPage.typed(
+  ProductsView.new,
   binding: BindingsBuilder.lazyPut(
     () => ProductsController(),
     fenix: true, // Recreate if deleted
@@ -112,9 +114,8 @@ Registers the builder only when nothing is registered for that type yet, so it
 is safe to call twice and it never logs a bogus "not registered" error.
 
 ```dart
-GetPage(
-  name: '/chat',
-  page: () => ChatView(),
+GetPage.typed(
+  ChatView.new,
   binding: BindingsBuilder.smartLazyPut(
     () => ChatController(),
     fenix: true,        // keep the factory after the route is disposed
@@ -152,9 +153,8 @@ lost.
 #### Multiple Dependencies
 
 ```dart
-GetPage(
-  name: '/shop',
-  page: () => ShopView(),
+GetPage.typed(
+  ShopView.new,
   binding: BindingsBuilder(() {
     // Core controller
     Get.smartLazyPut(() => ShopController());
@@ -172,9 +172,8 @@ GetPage(
 #### Conditional Dependencies
 
 ```dart
-GetPage(
-  name: '/admin',
-  page: () => AdminView(),
+GetPage.typed(
+  AdminView.new,
   binding: BindingsBuilder(() {
     // Always inject basic controller
     Get.smartLazyPut(() => AdminController());
@@ -191,9 +190,9 @@ GetPage(
 #### Tagged Dependencies
 
 ```dart
-GetPage(
-  name: '/multi-tenant/:tenantId',
-  page: () => TenantView(),
+GetPage.typed(
+  TenantView.new,
+  path: '/multi-tenant/:tenantId',
   binding: BindingsBuilder(() {
     final tenantId = Get.parameters['tenantId'];
     
@@ -450,22 +449,16 @@ class MyApp extends StatelessWidget {
 abstract class AppPages {
   AppPages._();
 
-  static const INITIAL = Routes.HOME;
+  static const INITIAL = '/home';
 
   static final routes = [
-    GetPage(
-      name: _Paths.HOME,
-      page: () => HomeView(),
-      binding: HomeBinding(),
-    ),
-    GetPage(
-      name: _Paths.PROFILE,
-      page: () => ProfileView(),
+    GetPage.typed(HomeView.new, binding: HomeBinding()),
+    GetPage.typed(
+      ProfileView.new,
       binding: BindingsBuilder.smartLazyPut(() => ProfileController()),
     ),
-    GetPage(
-      name: _Paths.SHOP,
-      page: () => ShopView(),
+    GetPage.typed(
+      ShopView.new,
       binding: BindingsBuilder(() {
         Get.smartLazyPut(() => ShopController());
         Get.lazyPut(() => CartService(), fenix: true);

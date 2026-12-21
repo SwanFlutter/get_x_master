@@ -54,6 +54,7 @@ GetX Master is a completely separate implementation that provides similar functi
 - [🏗️ Core Components](#️-core-components)
   - [State Management](#state-management)
   - [Navigation Management](#navigation-management)
+    - [Typed routes (compile-safe)](#typed-routes-compile-safe)
   - [Dependency Injection](#dependency-injection)
   - [HTTP Client & WebSocket](#http-client--websocket)
   - [Animations](#animations)
@@ -144,6 +145,7 @@ GetX Master is a comprehensive Flutter framework that provides everything you ne
 - ✅ **No BuildContext** - Access state from anywhere in your app
 
 ### 🧭 Navigation Management
+- ✅ **Typed Routes** - Navigate with the page class, a typo is a compile error ⭐ NEW
 - ✅ **Named Routes** - Clean and organized navigation
 - ✅ **Route Middleware** - Control access and add logic to routes
 - ✅ **Nested Navigation** - Support for complex navigation patterns
@@ -192,13 +194,13 @@ GetX Master is a comprehensive Flutter framework that provides everything you ne
 
 ## 📦 Installation
 
-`1.2.0` requires Flutter 3.50 or newer and Dart 3.14 or newer.
-If you're upgrading from `1.1.0` or `1.0.0`, update the constraint in
+`1.3.0` requires Flutter 3.50 or newer and Dart 3.14 or newer.
+If you're upgrading from `1.2.0`, `1.1.0` or `1.0.0`, update the constraint in
 `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  get_x_master: ^1.2.0
+  get_x_master: ^1.3.0
 ```
 
 Then run:
@@ -218,7 +220,7 @@ The `1.x` line uses the standalone `material_ui` and `cupertino_ui` packages. Th
 
 | Your project | `pubspec.yaml` |
 |---|---|
-| Flutter 3.50 or newer with Dart `^3.14.0` and the standalone UI packages | `get_x_master: ^1.2.0` |
+| Flutter 3.50 or newer with Dart `^3.14.0` and the standalone UI packages | `get_x_master: ^1.3.0` |
 | Older SDK or still using Flutter's built-in Material or Cupertino libraries | `get_x_master: '>=0.0.36 <1.0.0'` |
 
 For an existing app with many legacy design imports, Flutter can migrate them
@@ -428,6 +430,8 @@ Navigate anywhere in your app without `BuildContext`:
 - **`Get.offAll(NextScreen())`**: Go to the next screen and remove all previous screens.
 
 #### Typed routes (compile-safe)
+
+⭐ **NEW in `1.3.0`**
 
 Register a page with `GetPage.typed` and navigate with its **widget class** instead of a
 string. A typo becomes a compile error, renaming the class updates every call site, and
@@ -704,17 +708,12 @@ Manage your controllers and services effortlessly with a smart and flexible depe
     home: HomeScreen(),
   )
   
-  // Or with named routes
-  GetPage(
-    name: '/home',
-    page: () => HomeView(),
-    binding: HomeBinding(),
-  )
+  // Or with typed routes (recommended)
+  GetPage.typed(HomeView.new, binding: HomeBinding())
   
   // BindingsBuilder for simple cases
-  GetPage(
-    name: '/profile',
-    page: () => ProfileView(),
+  GetPage.typed(
+    ProfileView.new,
     binding: BindingsBuilder(() {
       Get.smartLazyPut(() => ProfileController());
     }),
@@ -1227,9 +1226,8 @@ class HomeBinding extends Bindings {
 }
 
 // BindingsBuilder (simple cases)
-GetPage(
-  name: '/profile',
-  page: () => ProfileView(),
+GetPage.typed(
+  ProfileView.new,
   binding: BindingsBuilder.smartLazyPut(() => ProfileController()),
 )
 ```
@@ -1647,7 +1645,7 @@ class UserProfileView extends ReactiveGetView<UserController> {
                   ),
                   SizedBox(height: responsive.h(30)),
                   GetResponsiveElevatedButton(
-                    onPressed: () => Get.toNamed('/edit-profile'),
+                    onPressed: () => Get.toNamed(EditProfilePage),
                     width: responsive.responsiveValue(
                       phone: double.infinity,
                       tablet: 300.0,

@@ -47,16 +47,13 @@ class HomePage extends StatelessWidget {
             const Text('A typo in the class name is a compile error.'),
             ElevatedButton(
               // Old: Get.toNamed('/forgot-password', arguments: 'admin');
-              onPressed: () => Get.toNamed(
-                ForgotPasswordPage,
-                arguments: 'admin',
-              ),
+              onPressed: () =>
+                  Get.toNamed(ForgotPasswordPage, arguments: 'admin'),
               child: const Text('Forgot password'),
             ),
             ElevatedButton(
-              onPressed: () => Get.toNamed(UserProfilePage, parameters: {
-                'id': '42',
-              }),
+              onPressed: () =>
+                  Get.toNamed(UserProfilePage, parameters: {'id': '42'}),
               child: const Text('User profile (deep link style)'),
             ),
           ],

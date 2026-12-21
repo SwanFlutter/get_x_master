@@ -1226,17 +1226,16 @@ you can only use widgets and widget functions here''';
     if (parameters == null || parameters.isEmpty) return routeName;
 
     final remaining = Map<String, String>.from(parameters);
-    final filled = routeName.replaceAllMapped(
-      RegExp(r'(\.)?:(\w+)(\?)?'),
-      (match) {
-        final value = remaining.remove(match[2]);
-        if (value == null) {
-          // Keep a required placeholder untouched, drop an optional one.
-          return match[3] != null ? '' : match[0]!;
-        }
-        return match[1] != null ? '.$value' : value;
-      },
-    );
+    final filled = routeName.replaceAllMapped(RegExp(r'(\.)?:(\w+)(\?)?'), (
+      match,
+    ) {
+      final value = remaining.remove(match[2]);
+      if (value == null) {
+        // Keep a required placeholder untouched, drop an optional one.
+        return match[3] != null ? '' : match[0]!;
+      }
+      return match[1] != null ? '.$value' : value;
+    });
 
     if (remaining.isEmpty) return filled;
     return Uri(path: filled, queryParameters: remaining).toString();

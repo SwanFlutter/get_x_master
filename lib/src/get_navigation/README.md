@@ -1,5 +1,111 @@
 
 
+# GetX Master Navigation
+
+Module guide for routing, middlewares and the UI overlays of `get_x_master`.
+
+## Module contents
+
+1. [Typed routes (compile-safe)](#typed-routes-compile-safe) ⭐ **NEW in `1.3.0`**
+2. [BottomSheetExpandableRoute and bottomSheetExpandable](#documentation-for-bottomsheetexpandableroute-and-bottomsheetexpandable)
+3. [GetSnackBar](#getsnackbar)
+4. [Conditional Navigation](#conditional-navigation-support---complete-guide)
+
+---
+
+## Typed routes (compile-safe)
+
+⭐ **NEW in `1.3.0`**
+
+A route used to be a `String`, so `Get.toNamed('/forgot-passwrod')` compiled fine and
+only failed at runtime — with `Null check operator used on a null value` and no hint
+about which route was missing. A page can now be registered with its **widget class**
+as the key, and navigation uses that class.
+
+### Register a page
+
+```dart
+GetMaterialApp(
+  getPages: [
+    GetPage.typed(HomePage.new),            // route name: /home
+    GetPage.typed(ForgotPasswordPage.new),  // route name: /forgot-password
+    GetPage.typed(UserProfilePage.new, path: '/users/:id'), // explicit path
+  ],
+);
+```
+
+- The route name is derived from the class name: the `Page` / `Screen` / `View` /
+  `Widget` suffix is dropped and PascalCase becomes kebab-case
+  (`ForgotPasswordPage` → `/forgot-password`, `HTTPErrorScreen` → `/http-error`).
+- Pass `path:` when the URL must be exact, for example for deep links.
+- The builder stays lazy and every other `GetPage` option keeps working: `binding`,
+  `bindings`, `middlewares`, `transition`, `customTransition`, `children`,
+  `parameters`, `unknownRoute`, `preventDuplicates`.
+- A class can own only one route. Registering it twice with two different paths throws
+  `GetRouteConflictException` instead of silently letting the first one win.
+
+### Navigate
+
+The method names did not change; only the first argument widened from `String` to
+`Object`, so a class or a route name are both accepted.
+
+```dart
+Get.toNamed(ForgotPasswordPage, arguments: controller.selectedRole.value);
+Get.offNamed(HomePage);
+Get.offAllNamed(HomePage);
+Get.offNamedUntil(LoginPage, ModalRoute.withName('/home'));
+Get.offAndToNamed(ProfilePage);
+
+// Path placeholders are filled from `parameters`:
+Get.toNamed(UserProfilePage, parameters: {'id': '42'}); // -> /users/42
+```
+
+| Method | Effect |
+|---|---|
+| `Get.toNamed(Page)` | push |
+| `Get.offNamed(Page)` | replace the current route |
+| `Get.offAllNamed(Page)` | replace the whole stack |
+| `Get.offNamedUntil(Page, predicate)` | replace until the predicate matches |
+| `Get.offAndToNamed(Page)` | pop, then push |
+
+### Errors
+
+An unregistered class throws `GetRouteNotFoundException` that lists every registered
+page and suggests the closest match:
+
+```
+[GetX] Route not found: ForgotPasswrodPage
+Registered routes (2):
+  - ForgotPasswordPage
+  - HomePage
+Did you mean: ForgotPasswordPage
+Register it with GetPage.typed(ForgotPasswrodPage.new) inside GetMaterialApp(getPages: [...]).
+```
+
+A misspelled class name and a renamed class are **compile errors**, not runtime
+surprises.
+
+### Migration
+
+Nothing breaks: the string form keeps working and only logs a debug-only deprecation
+notice, once per route.
+
+| Before (deprecated) | After (recommended) |
+| --- | --- |
+| `GetPage(name: '/forgot-password', page: () => const ForgotPasswordPage())` | `GetPage.typed(ForgotPasswordPage.new)` |
+| `Get.toNamed('/forgot-password', arguments: role)` | `Get.toNamed(ForgotPasswordPage, arguments: role)` |
+| `Get.offNamed('/home')` | `Get.offNamed(HomePage)` |
+| `Get.offAllNamed('/home')` | `Get.offAllNamed(HomePage)` |
+| `Get.offNamedUntil('/login', predicate)` | `Get.offNamedUntil(LoginPage, predicate)` |
+| `Get.offAndToNamed('/profile')` | `Get.offAndToNamed(ProfilePage)` |
+
+Keep a string only where it is genuinely dynamic: deep links, `initialRoute`, and routes
+computed at runtime.
+
+Runnable demo: `flutter run -t lib/typed_routes_example.dart` inside `example/`.
+
+---
+
 ### Documentation for `BottomSheetExpandableRoute` and `bottomSheetExpandable`
 
 This document provides an overview of the `BottomSheetExpandableRoute` class and the `bottomSheetExpandable` function, which are used to create and display a highly customizable expandable bottom sheet in a Flutter application.

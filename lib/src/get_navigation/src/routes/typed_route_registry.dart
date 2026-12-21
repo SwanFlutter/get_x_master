@@ -111,8 +111,7 @@ class TypedRouteRegistry {
   ];
 
   /// Every widget type that has a typed page registered.
-  static List<Type> get registeredTypes =>
-      List<Type>.unmodifiable(_pages.keys);
+  static List<Type> get registeredTypes => List<Type>.unmodifiable(_pages.keys);
 
   /// Every typed page that is currently registered.
   static List<GetPage> get registeredPages =>
